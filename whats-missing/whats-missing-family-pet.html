@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Familly_pet – What's missing?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap">
+<style>
+/* Jeu « What's missing? » généré — une barre en haut, les cartes prennent tout le reste de l'écran (TNI). Thème clair unique, pensé pour la projection. */
+:root {
+  --bg: #eef3f7; --paper: #ffffff; --ink: #1d2b45; --muted: #5d6a80; --line: #c9d4e0;
+  --accent: #ffc53d; --accent-ink: #3a2a00; --hide: #2e4a7a; --hide-ink: #ffffff; --found: #2f9e6b;
+  --display: "Fredoka", "Trebuchet MS", system-ui, sans-serif;
+  --body: "Nunito", "Segoe UI", system-ui, sans-serif;
+  color-scheme: light;
+}
+[hidden] { display: none !important; }
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 16px; overflow: hidden; }
+.wrap { height: 100%; display: flex; flex-direction: column; gap: 10px; padding: 10px max(16px, env(safe-area-inset-right, 0px)) 10px max(16px, env(safe-area-inset-left, 0px)); }
+header { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+h1 { font-family: var(--display); font-weight: 700; font-size: 1.3rem; margin: 0 6px 0 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 40vw; }
+.gamebtns { display: flex; flex-wrap: wrap; gap: 8px; }
+.tools { display: flex; gap: 6px; margin-left: auto; }
+button, select { font: inherit; }
+.btn { border: 2px solid var(--line); background: var(--paper); color: var(--ink); border-radius: 10px; padding: .5em .9em; cursor: pointer; font-weight: 700; }
+.btn:hover { border-color: var(--ink); }
+.btn:focus-visible, select:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.btn.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.btn.big { font-family: var(--display); font-weight: 600; font-size: 1.15rem; padding: .45em .95em; border-radius: 12px; }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn.hidecol { background: var(--hide); color: var(--hide-ink); border-color: var(--hide); }
+.btn.found { background: var(--found); color: #fff; border-color: var(--found); }
+.btn:disabled { opacity: .45; cursor: default; }
+#optsPanel { position: absolute; top: calc(100% + 6px); right: 0; z-index: 20; background: var(--paper); border: 2px solid var(--line); border-radius: 14px; padding: 14px 16px; box-shadow: 0 10px 30px rgba(0,0,0,.18); display: flex; flex-direction: column; gap: 12px; font-weight: 700; min-width: min(320px, 90vw); }
+#optsPanel label { display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; }
+#optsPanel select { border: 2px solid var(--line); border-radius: 8px; padding: .25em .4em; background: var(--paper); color: var(--ink); }
+#optsPanel input[type=checkbox] { width: 22px; height: 22px; }
+.stage { position: relative; flex: 1; min-height: 0; background: var(--paper); border: 2px solid var(--line); border-radius: 18px; padding: 10px; display: flex; overflow: hidden; }
+.grid { flex: 1; display: grid; gap: 12px; align-content: center; justify-content: center; }
+.card { background: var(--paper); border: 3px solid var(--line); border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 8px; min-width: 0; min-height: 0; overflow: hidden; }
+.card img { width: 100%; height: 100%; object-fit: contain; min-height: 0; flex: 1; }
+.card .lbl { font-family: var(--display); font-weight: 600; font-size: clamp(.9rem, 1.6vw, 1.6rem); text-align: center; margin-top: 4px; line-height: 1.1; overflow-wrap: anywhere; }
+.card .solo { font-family: var(--display); font-weight: 700; font-size: clamp(1.2rem, 3vw, 2.8rem); text-align: center; line-height: 1.1; overflow-wrap: anywhere; }
+.card.gap { border-style: dashed; background: transparent; }
+.picking .card { cursor: pointer; }
+.picking .card:not(.gap):hover { border-color: var(--hide); box-shadow: 0 0 0 4px rgba(46,74,122,.25); }
+.picking .card.gap { border-color: var(--hide); }
+.pickhint { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); z-index: 5; background: var(--hide); color: var(--hide-ink); font-weight: 700; padding: .35em .9em; border-radius: 999px; font-size: .95rem; white-space: nowrap; pointer-events: none; }
+.card.gap > * { visibility: hidden; }
+.card.revealed { border-color: var(--found); box-shadow: 0 0 0 5px rgba(47,158,107,.35); animation: pop .5s ease; }
+.card.revealed > * { visibility: visible; }
+@keyframes pop { 0% { transform: scale(.6); } 70% { transform: scale(1.08); } 100% { transform: scale(1); } }
+.cover { position: absolute; inset: 0; border-radius: 16px; background: var(--hide); color: var(--hide-ink); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; text-align: center; padding: 20px; }
+.cover .eyes { width: min(340px, 60%); height: auto; }
+.cover .count { font-family: var(--display); font-size: clamp(3rem, 10vw, 7rem); font-weight: 700; font-variant-numeric: tabular-nums; min-height: 1em; line-height: 1; }
+.cover .sub { font-size: 1.1rem; opacity: .85; }
+.missing { flex: 1; width: 100%; min-height: 0; display: flex; align-items: center; justify-content: center; color: var(--ink); font-family: var(--display); font-weight: 700; text-align: center; padding: 6px; font-size: clamp(1.2rem, 3vw, 2.8rem); line-height: 1.1; overflow-wrap: anywhere; }
+.empty { flex: 1; display: flex; align-items: center; justify-content: center; text-align: center; color: var(--muted); font-size: 1.2rem; }
+@media (max-width: 1100px) { h1 { display: none; } }
+@media (prefers-reduced-motion: reduce) { .card.revealed { animation: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1 id="title"></h1>
+    <div class="gamebtns">
+      <button class="btn big hidecol" id="hideBtn" type="button">Fermez les yeux</button>
+      <button class="btn big primary" id="pickOpenBtn" type="button" hidden disabled>Ouvrir les yeux</button>
+      <button class="btn big found" id="revealBtn" type="button" disabled>Montrer la réponse</button>
+      <button class="btn big" id="againBtn" type="button" disabled>Nouvelle manche</button>
+    </div>
+    <div class="tools">
+      <button class="btn" id="sayBtn" type="button" title="Réécouter la dernière phrase">Répéter</button>
+      <button class="btn" id="optsBtn" type="button" aria-expanded="false" aria-controls="optsPanel">Réglages</button>
+      <button class="btn" id="fsBtn" type="button">Plein écran</button>
+    </div>
+    <div id="optsPanel" hidden>
+      <label>Cartes cachées <select id="nHide"><option>1</option><option>2</option><option>3</option></select></label>
+      <label>Mélanger les cartes <input type="checkbox" id="shuffle"></label>
+      <label>Laisser une place vide <input type="checkbox" id="gap"></label>
+      <label>Afficher les mots <input type="checkbox" id="showWords"></label>
+      <label>Voix anglaise <input type="checkbox" id="audio"></label>
+      <label>Accent <select id="accent"><option value="GB">britannique</option><option value="US">américain</option></select></label>
+      <label>Voix de <select id="gender"><option value="F">femme</option><option value="M">homme</option></select></label>
+      <label>Voix <select id="voice"><option value="">automatique</option></select></label>
+      <label>Débit <select id="rate"><option value="0.7">lent</option><option value="0.85">un peu lent</option><option value="1">normal</option></select></label>
+      <label>Carte à cacher <select id="pick"><option value="random">au hasard</option><option value="click">je clique dessus</option></select></label>
+      <label>Décompte <select id="secs"><option value="0">aucun</option><option value="3">3 s</option><option value="5">5 s</option></select></label>
+    </div>
+  </header>
+  <div class="stage" id="stage"><div class="grid" id="grid"></div></div>
+</div>
+
+<script type="application/json" id="wm-data">{"title": "Familly_pet", "imageMode": "embed", "sounds": {}, "phrases": {"close": "Close your eyes!", "open": "Open your eyes!", "ask": "What's missing?"}, "settings": {"pick": "random", "nHide": 1, "shuffle": false, "gap": true, "showWords": false, "secs": 3, "audio": true, "accent": "GB", "gender": "F"}, "cards": [{"label": "bird", "src": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%22-55%20-55%20110%20110%22%3E%3Cg%20transform%3D%22translate(0%2C8)%20scale(.82)%22%3E%0A%20%20%20%20%3Cpath%20d%3D%22M-2%2C-20%20Q-2%2C-34%208%2C-30%22%20fill%3D%22none%22%20stroke%3D%22%23C99A1E%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M-8%2C32%20L-8%2C40%20M8%2C32%20L8%2C40%20M-12%2C40%20L-4%2C40%20M4%2C40%20L12%2C40%22%20stroke%3D%22%23E2762B%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%2222%22%20cy%3D%2210%22%20rx%3D%229%22%20ry%3D%2215%22%20transform%3D%22rotate(-20%2022%2010)%22%20fill%3D%22%23E6B830%22%20stroke%3D%22%238a6e1d%22%20stroke-width%3D%222.5%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22-22%22%20cy%3D%2210%22%20rx%3D%229%22%20ry%3D%2215%22%20transform%3D%22rotate(20%20-22%2010)%22%20fill%3D%22%23E6B830%22%20stroke%3D%22%238a6e1d%22%20stroke-width%3D%222.5%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%220%22%20cy%3D%226%22%20r%3D%2227%22%20fill%3D%22%23F7D046%22%20stroke%3D%22%23947d2a%22%20stroke-width%3D%222.5%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%220%22%20cy%3D%2216%22%20rx%3D%2215%22%20ry%3D%2212%22%20fill%3D%22%23FBE79A%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22-9%22%20cy%3D%22-2%22%20rx%3D%224.3%22%20ry%3D%225%22%20fill%3D%22%233B2A2A%22%2F%3E%3Cellipse%20cx%3D%229%22%20cy%3D%22-2%22%20rx%3D%224.3%22%20ry%3D%225%22%20fill%3D%22%233B2A2A%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22-10.5%22%20cy%3D%22-4.5%22%20r%3D%221.6%22%20fill%3D%22%23fff%22%2F%3E%3Ccircle%20cx%3D%227.5%22%20cy%3D%22-4.5%22%20r%3D%221.6%22%20fill%3D%22%23fff%22%2F%3E%0A%20%20%20%20%3Cpolygon%20points%3D%22-5%2C4%205%2C4%200%2C11%22%20fill%3D%22%23F39237%22%20stroke%3D%22%23925821%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22-15%22%20cy%3D%226%22%20rx%3D%224%22%20ry%3D%222.5%22%20fill%3D%22%23F48FB1%22%20opacity%3D%22.6%22%2F%3E%3Cellipse%20cx%3D%2215%22%20cy%3D%226%22%20rx%3D%224%22%20ry%3D%222.5%22%20fill%3D%22%23F48FB1%22%20opacity%3D%22.6%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E", "say": "The bird is missing !", "audio": ""}, {"label": "cat", "src": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%22-55%20-55%20110%20110%22%3E%3Cg%20transform%3D%22translate(0%2C8)%20scale(.82)%22%3E%0A%20%20%20%20%3Cpath%20d%3D%22M20%2C30%20Q52%2C22%2040%2C-6%22%20fill%3D%22none%22%20stroke%3D%22%23926e3a%22%20stroke-width%3D%2211%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M20%2C30%20Q52%2C22%2040%2C-6%22%20fill%3D%22none%22%20stroke%3D%22%23F4B860%22%20stroke-width%3D%227%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%220%22%20cy%3D%2226%22%20rx%3D%2226%22%20ry%3D%2220%22%20fill%3D%22%23F4B860%22%20stroke%3D%22%23926e3a%22%20stroke-width%3D%222.5%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%220%22%20cy%3D%2230%22%20rx%3D%2213%22%20ry%3D%2211%22%20fill%3D%22%23FFF3E2%22%20opacity%3D%22.8%22%2F%3E%0A%20%20%20%20%3Cpolygon%20points%3D%22-25%2C-14%20-20%2C-44%20-2%2C-28%22%20fill%3D%22%23F4B860%22%20stroke%3D%22%23926e3a%22%20stroke-width%3D%222.5%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpolygon%20points%3D%2225%2C-14%2020%2C-44%202%2C-28%22%20fill%3D%22%23F4B860%22%20stroke%3D%22%23926e3a%22%20stroke-width%3D%222.5%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%20%20%20%20%3Cpolygon%20points%3D%22-20%2C-20%20-18%2C-36%20-8%2C-27%22%20fill%3D%22%23F8B4C4%22%2F%3E%3Cpolygon%20points%3D%2220%2C-20%2018%2C-36%208%2C-27%22%20fill%3D%22%23F8B4C4%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%220%22%20cy%3D%22-8%22%20r%3D%2225%22%20fill%3D%22%23F4B860%22%20stroke%3D%22%23926e3a%22%20stroke-width%3D%222.5%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M-6%2C-31%20L-6%2C-24%20M0%2C-33%20L0%2C-25%20M6%2C-31%20L6%2C-24%22%20stroke%3D%22%23b78a48%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22-9%22%20cy%3D%22-8%22%20rx%3D%224.8%22%20ry%3D%225.5%22%20fill%3D%22%233B2A2A%22%2F%3E%3Cellipse%20cx%3D%229%22%20cy%3D%22-8%22%20rx%3D%224.8%22%20ry%3D%225.5%22%20fill%3D%22%233B2A2A%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22-10.5%22%20cy%3D%22-10.5%22%20r%3D%221.8%22%20fill%3D%22%23fff%22%2F%3E%3Ccircle%20cx%3D%227.5%22%20cy%3D%22-10.5%22%20r%3D%221.8%22%20fill%3D%22%23fff%22%2F%3E%0A%20%20%20%20%3Cpolygon%20points%3D%22-3%2C0%203%2C0%200%2C3.5%22%20fill%3D%22%23E86A8A%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M-5%2C5%20Q-2.5%2C8.5%200%2C5%20Q2.5%2C8.5%205%2C5%22%20fill%3D%22none%22%20stroke%3D%22%233B2A2A%22%20stroke-width%3D%221.5%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M-12%2C1%20L-26%2C-2%20M-12%2C4%20L-26%2C6%20M12%2C1%20L26%2C-2%20M12%2C4%20L26%2C6%22%20stroke%3D%22%233B2A2A%22%20stroke-width%3D%221.2%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22-15%22%20cy%3D%222%22%20rx%3D%224%22%20ry%3D%222.5%22%20fill%3D%22%23F48FB1%22%20opacity%3D%22.6%22%2F%3E%3Cellipse%20cx%3D%2215%22%20cy%3D%222%22%20rx%3D%224%22%20ry%3D%222.5%22%20fill%3D%22%23F48FB1%22%20opacity%3D%22.6%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E", "say": "The cat is missing !", "audio": ""}, {"label": "dog", "src": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%22-55%20-55%20110%20110%22%3E%3Cg%20transform%3D%22translate(0%2C8)%20scale(.82)%22%3E%0A%20%20%20%20%3Cpath%20d%3D%22M22%2C26%20Q44%2C14%2036%2C-2%22%20fill%3D%22none%22%20stroke%3D%22%23826040%22%20stroke-width%3D%2210%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M22%2C26%20Q44%2C14%2036%2C-2%22%20fill%3D%22none%22%20stroke%3D%22%23D9A06A%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%220%22%20cy%3D%2226%22%20rx%3D%2226%22%20ry%3D%2220%22%20fill%3D%22%23D9A06A%22%20stroke%3D%22%23826040%22%20stroke-width%3D%222.5%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%220%22%20cy%3D%2230%22%20rx%3D%2213%22%20ry%3D%2211%22%20fill%3D%22%23F3D9BC%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%220%22%20cy%3D%22-6%22%20r%3D%2225%22%20fill%3D%22%23D9A06A%22%20stroke%3D%22%23826040%22%20stroke-width%3D%222.5%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22-24%22%20cy%3D%22-4%22%20rx%3D%229%22%20ry%3D%2219%22%20transform%3D%22rotate(18%20-24%20-4)%22%20fill%3D%22%238B5A33%22%20stroke%3D%22%2353361f%22%20stroke-width%3D%222.5%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%2224%22%20cy%3D%22-4%22%20rx%3D%229%22%20ry%3D%2219%22%20transform%3D%22rotate(-18%2024%20-4)%22%20fill%3D%22%238B5A33%22%20stroke%3D%22%2353361f%22%20stroke-width%3D%222.5%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%220%22%20cy%3D%226%22%20rx%3D%2213%22%20ry%3D%2210%22%20fill%3D%22%23F3D9BC%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%220%22%20cy%3D%221%22%20rx%3D%225.5%22%20ry%3D%224%22%20fill%3D%22%233B2A2A%22%2F%3E%3Cellipse%20cx%3D%22-1.5%22%20cy%3D%220%22%20rx%3D%221.8%22%20ry%3D%221%22%20fill%3D%22%23fff%22%20opacity%3D%22.7%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%220%22%20cy%3D%2213%22%20rx%3D%224%22%20ry%3D%225%22%20fill%3D%22%23F28B9B%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22-10%22%20cy%3D%22-11%22%20rx%3D%224.8%22%20ry%3D%225.5%22%20fill%3D%22%233B2A2A%22%2F%3E%3Cellipse%20cx%3D%2210%22%20cy%3D%22-11%22%20rx%3D%224.8%22%20ry%3D%225.5%22%20fill%3D%22%233B2A2A%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22-11.5%22%20cy%3D%22-13.5%22%20r%3D%221.8%22%20fill%3D%22%23fff%22%2F%3E%3Ccircle%20cx%3D%228.5%22%20cy%3D%22-13.5%22%20r%3D%221.8%22%20fill%3D%22%23fff%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E", "say": "The dog is missing !", "audio": ""}, {"label": "mouse", "src": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%22-55%20-55%20110%20110%22%3E%3Cpath%20d%3D%22M30%2C22%20Q48%2C20%2046%2C4%20Q44%2C-8%2052%2C-12%22%20fill%3D%22none%22%20stroke%3D%22%23E79BB0%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%2F%3E%3Ccircle%20cx%3D%22-22%22%20cy%3D%22-22%22%20r%3D%2215%22%20fill%3D%22%23B9BEC8%22%20stroke%3D%22%233B2A2A%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%20stroke-width%3D%223%22%2F%3E%3Ccircle%20cx%3D%22-22%22%20cy%3D%22-22%22%20r%3D%228%22%20fill%3D%22%23F7B6C8%22%2F%3E%3Ccircle%20cx%3D%2218%22%20cy%3D%22-22%22%20r%3D%2215%22%20fill%3D%22%23B9BEC8%22%20stroke%3D%22%233B2A2A%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%20stroke-width%3D%223%22%2F%3E%3Ccircle%20cx%3D%2218%22%20cy%3D%22-22%22%20r%3D%228%22%20fill%3D%22%23F7B6C8%22%2F%3E%3Cellipse%20cx%3D%22-2%22%20cy%3D%228%22%20rx%3D%2234%22%20ry%3D%2228%22%20fill%3D%22%23C9CED6%22%20stroke%3D%22%233B2A2A%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%20stroke-width%3D%223%22%2F%3E%3Cellipse%20cx%3D%22-13%22%20cy%3D%222%22%20rx%3D%222.6%22%20ry%3D%223.3800000000000003%22%20fill%3D%22%233B2A2A%22%2F%3E%3Cellipse%20cx%3D%229%22%20cy%3D%222%22%20rx%3D%222.6%22%20ry%3D%223.3800000000000003%22%20fill%3D%22%233B2A2A%22%2F%3E%3Ccircle%20cx%3D%22-21%22%20cy%3D%2212%22%20r%3D%223.2%22%20fill%3D%22%23F7A1B5%22%20opacity%3D%22.8%22%2F%3E%3Ccircle%20cx%3D%2217%22%20cy%3D%2212%22%20r%3D%223.2%22%20fill%3D%22%23F7A1B5%22%20opacity%3D%22.8%22%2F%3E%3Cellipse%20cx%3D%22-2%22%20cy%3D%2211%22%20rx%3D%224%22%20ry%3D%223%22%20fill%3D%22%23E96A8C%22%2F%3E%3Cg%20stroke%3D%22%233B2A2A%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%3E%3Cline%20x1%3D%22-12%22%20y1%3D%2213%22%20x2%3D%22-30%22%20y2%3D%2210%22%2F%3E%3Cline%20x1%3D%22-12%22%20y1%3D%2216%22%20x2%3D%22-30%22%20y2%3D%2219%22%2F%3E%3Cline%20x1%3D%228%22%20y1%3D%2213%22%20x2%3D%2226%22%20y2%3D%2210%22%2F%3E%3Cline%20x1%3D%228%22%20y1%3D%2216%22%20x2%3D%2226%22%20y2%3D%2219%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E", "say": "The mouse is missing", "audio": ""}, {"label": "rabbit", "src": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%22-55%20-55%20110%20110%22%3E%3Cg%20transform%3D%22translate(0%2C8)%20scale(.82)%22%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22-11%22%20cy%3D%22-38%22%20rx%3D%228%22%20ry%3D%2222%22%20fill%3D%22%23FAFAFA%22%20stroke%3D%22%23C9C2CC%22%20stroke-width%3D%222.5%22%2F%3E%3Cellipse%20cx%3D%2211%22%20cy%3D%22-38%22%20rx%3D%228%22%20ry%3D%2222%22%20fill%3D%22%23FAFAFA%22%20stroke%3D%22%23C9C2CC%22%20stroke-width%3D%222.5%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22-11%22%20cy%3D%22-37%22%20rx%3D%224%22%20ry%3D%2215%22%20fill%3D%22%23F8B4C4%22%2F%3E%3Cellipse%20cx%3D%2211%22%20cy%3D%22-37%22%20rx%3D%224%22%20ry%3D%2215%22%20fill%3D%22%23F8B4C4%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%2225%22%20cy%3D%2232%22%20r%3D%228%22%20fill%3D%22%23fff%22%20stroke%3D%22%23C9C2CC%22%20stroke-width%3D%222.5%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%220%22%20cy%3D%2226%22%20rx%3D%2225%22%20ry%3D%2220%22%20fill%3D%22%23FAFAFA%22%20stroke%3D%22%23C9C2CC%22%20stroke-width%3D%222.5%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%220%22%20cy%3D%22-6%22%20r%3D%2223%22%20fill%3D%22%23FAFAFA%22%20stroke%3D%22%23C9C2CC%22%20stroke-width%3D%222.5%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22-9%22%20cy%3D%22-8%22%20rx%3D%224.5%22%20ry%3D%225.2%22%20fill%3D%22%233B2A2A%22%2F%3E%3Cellipse%20cx%3D%229%22%20cy%3D%22-8%22%20rx%3D%224.5%22%20ry%3D%225.2%22%20fill%3D%22%233B2A2A%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22-10.5%22%20cy%3D%22-10.5%22%20r%3D%221.7%22%20fill%3D%22%23fff%22%2F%3E%3Ccircle%20cx%3D%227.5%22%20cy%3D%22-10.5%22%20r%3D%221.7%22%20fill%3D%22%23fff%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%220%22%20cy%3D%221%22%20rx%3D%223.5%22%20ry%3D%222.5%22%20fill%3D%22%23E86A8A%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M-4%2C5%20Q0%2C9%204%2C5%22%20fill%3D%22none%22%20stroke%3D%22%233B2A2A%22%20stroke-width%3D%221.5%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22-14%22%20cy%3D%222%22%20rx%3D%224%22%20ry%3D%222.5%22%20fill%3D%22%23F48FB1%22%20opacity%3D%22.6%22%2F%3E%3Cellipse%20cx%3D%2214%22%20cy%3D%222%22%20rx%3D%224%22%20ry%3D%222.5%22%20fill%3D%22%23F48FB1%22%20opacity%3D%22.6%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E", "say": "The rabbit is missing !", "audio": ""}, {"label": "tortoise", "src": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%22-55%20-55%20110%20110%22%3E%3Cellipse%20cx%3D%22-24%22%20cy%3D%2226%22%20rx%3D%228%22%20ry%3D%226%22%20fill%3D%22%238BC97A%22%20stroke%3D%22%233B2A2A%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%20stroke-width%3D%223%22%2F%3E%3Cellipse%20cx%3D%2218%22%20cy%3D%2226%22%20rx%3D%228%22%20ry%3D%226%22%20fill%3D%22%238BC97A%22%20stroke%3D%22%233B2A2A%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%20stroke-width%3D%223%22%2F%3E%3Ccircle%20cx%3D%2234%22%20cy%3D%22-2%22%20r%3D%2215%22%20fill%3D%22%239AD488%22%20stroke%3D%22%233B2A2A%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%20stroke-width%3D%223%22%2F%3E%3Cellipse%20cx%3D%2230%22%20cy%3D%22-5%22%20rx%3D%222.3%22%20ry%3D%222.9899999999999998%22%20fill%3D%22%233B2A2A%22%2F%3E%3Cellipse%20cx%3D%2242%22%20cy%3D%22-5%22%20rx%3D%222.3%22%20ry%3D%222.9899999999999998%22%20fill%3D%22%233B2A2A%22%2F%3E%3Cpath%20d%3D%22M33%2C3%20Q37%2C7%2041%2C3%22%20fill%3D%22none%22%20stroke%3D%22%233B2A2A%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%20stroke-width%3D%222.2%22%2F%3E%3Cpath%20d%3D%22M-44%2C20%20Q-44%2C-30%20-4%2C-30%20Q36%2C-30%2036%2C20%20Z%22%20fill%3D%22%236BAE5B%22%20stroke%3D%22%233B2A2A%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%20stroke-width%3D%223%22%2F%3E%3Cg%20fill%3D%22none%22%20stroke%3D%22%233E7A33%22%20stroke-width%3D%222.5%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M-16%2C-18%20L-4%2C-24%20L8%2C-18%20L8%2C-4%20L-4%2C2%20L-16%2C-4%20Z%22%2F%3E%3Cpath%20d%3D%22M-16%2C-4%20L-28%2C2%20L-34%2C16%22%2F%3E%3Cpath%20d%3D%22M8%2C-4%20L20%2C2%20L26%2C16%22%2F%3E%3Cpath%20d%3D%22M-4%2C2%20L-4%2C18%22%2F%3E%3Cpath%20d%3D%22M-16%2C-18%20L-26%2C-12%22%2F%3E%3Cpath%20d%3D%22M8%2C-18%20L18%2C-12%22%2F%3E%3C%2Fg%3E%3Crect%20x%3D%22-48%22%20y%3D%2216%22%20width%3D%2288%22%20height%3D%228%22%20rx%3D%224%22%20fill%3D%22%23C9A66B%22%20stroke%3D%22%233B2A2A%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%20stroke-width%3D%223%22%2F%3E%3C%2Fsvg%3E", "say": "The tortoise is missing !", "audio": ""}, {"label": "fish", "src": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%22-55%20-55%20110%20110%22%3E%3Cg%20transform%3D%22translate(0%2C8)%20scale(.82)%22%3E%0A%20%20%20%20%3Ccircle%20cx%3D%220%22%20cy%3D%228%22%20r%3D%2236%22%20fill%3D%22%23D6EEF8%22%20stroke%3D%22%237DB9D8%22%20stroke-width%3D%223%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M-33%2C-6%20Q0%2C-13%2033%2C-6%22%20fill%3D%22none%22%20stroke%3D%22%237DB9D8%22%20stroke-width%3D%222.5%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%220%22%20cy%3D%22-27%22%20rx%3D%2219%22%20ry%3D%225%22%20fill%3D%22%23EAF6FC%22%20stroke%3D%22%237DB9D8%22%20stroke-width%3D%223%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M-22%2C-4%20Q-28%2C10%20-20%2C24%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%224%22%20stroke-linecap%3D%22round%22%20opacity%3D%22.8%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22-14%22%20cy%3D%2238%22%20r%3D%225%22%20fill%3D%22%23B6A7D9%22%2F%3E%3Ccircle%20cx%3D%22-3%22%20cy%3D%2241%22%20r%3D%224%22%20fill%3D%22%23F7B267%22%2F%3E%3Ccircle%20cx%3D%229%22%20cy%3D%2239%22%20r%3D%225%22%20fill%3D%22%238FD694%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M18%2C40%20Q16%2C26%2022%2C18%20M22%2C40%20Q24%2C30%2028%2C26%22%20fill%3D%22none%22%20stroke%3D%22%235DAE6B%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%20%20%3Cpolygon%20points%3D%2212%2C12%2028%2C1%2028%2C23%22%20fill%3D%22%23E2762B%22%20stroke%3D%22%2388471a%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%20%20%20%20%3Cellipse%20cx%3D%22-2%22%20cy%3D%2212%22%20rx%3D%2216%22%20ry%3D%2211%22%20fill%3D%22%23F39237%22%20stroke%3D%22%23925821%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%20%20%20%20%3Cpath%20d%3D%22M-4%2C4%20Q2%2C0%206%2C6%22%20fill%3D%22none%22%20stroke%3D%22%23E2762B%22%20stroke-width%3D%222%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22-10%22%20cy%3D%2210%22%20r%3D%223.2%22%20fill%3D%22%233B2A2A%22%2F%3E%3Ccircle%20cx%3D%22-11%22%20cy%3D%229%22%20r%3D%221.1%22%20fill%3D%22%23fff%22%2F%3E%0A%20%20%20%20%3Ccircle%20cx%3D%22-18%22%20cy%3D%22-2%22%20r%3D%222.5%22%20fill%3D%22none%22%20stroke%3D%22%237DB9D8%22%20stroke-width%3D%221.5%22%2F%3E%3Ccircle%20cx%3D%22-21%22%20cy%3D%22-12%22%20r%3D%221.8%22%20fill%3D%22none%22%20stroke%3D%22%237DB9D8%22%20stroke-width%3D%221.5%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E", "say": "The fish is missing !", "audio": ""}]}</script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  let DATA = { title: "What's missing?", settings: {}, cards: [] };
+  try { DATA = JSON.parse($('wm-data').textContent); } catch (e) {}
+  const cards = (DATA.cards || []).map((c, i) => ({ id: 'c' + i, label: c.label || '', src: c.src || '', say: c.say || '', audio: c.audio || '' }));
+  const S = Object.assign({ nHide: 1, pick: 'random', shuffle: false, gap: true, showWords: false, secs: 3, audio: true, accent: 'GB', gender: 'F', voice: '', rate: 0.85 }, DATA.settings || {});
+  if (S.mode && S.shuffle === undefined) { S.shuffle = S.mode === 'shuffle'; S.gap = S.mode !== 'shuffle'; }
+  const key = 'wm-game-' + (DATA.title || '');
+  try { Object.assign(S, JSON.parse(localStorage.getItem(key) || '{}')); } catch (e) {}
+  // La voix et le débit choisis valent pour tous les jeux ouverts sur cet ordinateur.
+  try { const vv = JSON.parse(localStorage.getItem('wm-voix') || '{}'); if (vv.voice !== undefined) S.voice = vv.voice; if (vv.rate) S.rate = vv.rate; if (vv.accent) S.accent = vv.accent; if (vv.gender) S.gender = vv.gender; if (vv.pick) S.pick = vv.pick; } catch (e) {}
+  const save = () => { try { localStorage.setItem(key, JSON.stringify(S)); localStorage.setItem('wm-voix', JSON.stringify({ voice: S.voice, rate: S.rate, accent: S.accent, gender: S.gender, pick: S.pick })); } catch (e) {} };
+
+  $('title').textContent = DATA.title || '';
+  document.title = (DATA.title ? DATA.title + ' – ' : '') + "What's missing?";
+  $('nHide').value = String(S.nHide); $('pick').value = S.pick === 'click' ? 'click' : 'random'; $('shuffle').checked = !!S.shuffle; $('gap').checked = S.gap !== false; $('showWords').checked = !!S.showWords; $('secs').value = String(S.secs);
+  $('audio').checked = !!S.audio; $('accent').value = S.accent === 'US' ? 'US' : 'GB'; $('gender').value = S.gender === 'M' ? 'M' : 'F'; $('rate').value = String(S.rate);
+
+  /* ---------- Voix anglaise (synthèse vocale du navigateur, aucune connexion requise si la voix est installée) ---------- */
+  const tts = window.speechSynthesis;
+  let voices = [];
+  // Femme ou homme : le navigateur ne le dit pas, on le devine d'après le nom de la voix.
+  const FEM = /female|google us english|sonia|libby|maisie|hazel|susan|mia|abbi|bella|hollie|olivia|aria|jenny|michelle|ana\b|zira|emma|ava|ashley|cora|elizabeth|jane|nancy|sara|amber|natasha|clara|emily|molly|samantha|karen|moira|tessa|fiona|kate|serena|victoria|allison|martha|stephanie|catherine|heather|linda|joanna|kimberly|salli|ivy|kendra|amy|nicole|zoe|evie|isla|leah|grace|freya|ruby/i;
+  const MASC = /\bmale|ryan|george|thomas|alfie|elliot|ethan|noah|oliver|guy\b|davis|tony|jason|christopher|eric|roger|steffan|andrew|brian|mark\b|david|james|daniel|alex\b|fred\b|arthur|rishi|william|liam|connor|matthew|joey|justin|kevin|russell|brandon|ralph|aaron|tom\b|lee\b/i;
+  const genderOf = v => /female/i.test(v.name) ? 'F' : MASC.test(v.name) ? 'M' : FEM.test(v.name) ? 'F' : '';
+
+  function loadVoices() {
+    if (!tts) return;
+    voices = tts.getVoices().filter(v => /^en(-|_|$)/i.test(v.lang));
+    // L'accent choisi passe devant ; dans chaque accent, voix naturelles (Edge) puis Google (Chrome) puis les autres.
+    const acc = v => /GB/i.test(v.lang) ? 'GB' : /US/i.test(v.lang) ? 'US' : 'XX';
+    const rank = v => (acc(v) === S.accent ? 0 : acc(v) === 'XX' ? 80 : 40) + (genderOf(v) === S.gender ? 0 : genderOf(v) ? 20 : 10) + (/natural/i.test(v.name) ? 0 : /google/i.test(v.name) ? 1 : 2);
+    voices.sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name));
+    const sel = $('voice'); const cur = S.voice;
+    sel.innerHTML = '<option value="">automatique</option>';
+    [['GB', 'Voix britanniques'], ['US', 'Voix américaines'], ['XX', 'Autres voix anglaises']].sort((x, y) => (x[0] === S.accent ? -1 : 0) - (y[0] === S.accent ? -1 : 0)).forEach(([k, lab]) => {
+      const list = voices.filter(v => acc(v) === k); if (!list.length) return;
+      const og = document.createElement('optgroup'); og.label = lab;
+      list.forEach(v => { const o = document.createElement('option'); o.value = v.name; const gd = genderOf(v); o.textContent = v.name.replace(/^Microsoft\s*/, '').replace(/\s*-\s*English.*$/, '') + ' (' + v.lang + (gd ? ', ' + (gd === 'F' ? 'femme' : 'homme') : '') + ')'; og.appendChild(o); });
+      sel.appendChild(og);
+    });
+    sel.value = voices.some(v => v.name === cur) ? cur : '';
+  }
+  if (tts) { loadVoices(); tts.onvoiceschanged = loadVoices; }
+
+  function pickVoice() {
+    return voices.find(v => v.name === S.voice) || voices[0] || null;
+  }
+  /* Sons : un fichier enregistré (wav, mp3…) s'il y en a un, sinon la meilleure voix anglaise disponible.
+     Un fichier introuvable est remplacé par la voix, sans erreur. */
+  const SOUNDS = DATA.sounds || {};
+  const PH = Object.assign({ close: 'Close your eyes!', open: 'Open your eyes!', ask: "What's missing?" }, DATA.phrases || {});
+  const AUDIO_EXTS = ['wav', 'mp3', 'm4a', 'ogg'];
+  let lastSeq = [], playToken = 0, current = null;
+  function audioUrls(src) {
+    if (!src) return [];
+    if (/^(data:|blob:|https?:)/.test(src)) return [src];
+    const name = src.replace(/^audio\//, '');
+    return /\.[a-z0-9]{2,5}$/i.test(name) ? ['audio/' + name] : AUDIO_EXTS.map(e => `audio/${name}.${e}`);
+  }
+  function stopAll() { playToken++; if (current) { try { current.pause(); } catch (e) {} current = null; } if (tts) tts.cancel(); }
+  function speakText(text, token, done) {
+    if (!tts || !text) return done();
+    const parts = text.split(/(?<=[!?.])\s+/);
+    parts.forEach((part, k) => {
+      const u = new SpeechSynthesisUtterance(part);
+      const v = pickVoice(); if (v) u.voice = v; u.lang = v ? v.lang : (S.accent === 'US' ? 'en-US' : 'en-GB');
+      u.rate = +S.rate || 0.85;
+      if (k === parts.length - 1) { u.onend = () => { if (token === playToken) done(); }; u.onerror = u.onend; }
+      tts.speak(u);
+    });
+  }
+  function playItem(item, token, done) {
+    const urls = audioUrls(item.audio);
+    const tryUrl = i => {
+      if (token !== playToken) return;
+      if (i >= urls.length) return speakText(item.text, token, done);
+      const a = new Audio(urls[i]); current = a;
+      a.onended = () => { if (token === playToken) done(); };
+      a.onerror = () => tryUrl(i + 1);
+      a.play().catch(() => tryUrl(i + 1));
+    };
+    tryUrl(0);
+  }
+  // items : [{ text, audio }] joués l'un après l'autre
+  function say(items, test) {
+    if (!Array.isArray(items)) items = [{ text: items }];
+    if (!test) lastSeq = items;
+    stopAll();
+    if (!S.audio) return;
+    const token = playToken;
+    const next = i => { if (i < items.length && token === playToken) playItem(items[i], token, () => next(i + 1)); };
+    next(0);
+  }
+  // Phrase de réponse : celle du générateur, sinon « The cat is missing! » fabriquée à partir du mot.
+  function answer(c) {
+    if (c.say && c.say.trim()) return c.say.trim();
+    let w = (c.label || '').trim(); if (!w) return '';
+    let m;
+    if ((m = w.match(/^(a|an)\s+(.*)$/i))) return 'The ' + m[2] + ' is missing!';
+    if (/^two\s/i.test(w)) return 'The ' + w + ' are missing!';
+    return w.charAt(0).toUpperCase() + w.slice(1) + ' is missing!';
+  }
+  $('sayBtn').onclick = () => { const was = S.audio; S.audio = true; say(lastSeq.length ? lastSeq : [{ text: PH.ask, audio: SOUNDS.ask }]); S.audio = was; };
+
+  let round = null, timer = null;
+
+  function cardEl(c, extra) {
+    const el = document.createElement('div');
+    el.className = 'card' + (extra ? ' ' + extra : '');
+    if (c.src) {
+      el.appendChild(picture(c));
+      if (S.showWords && c.label) { const l = document.createElement('div'); l.className = 'lbl'; l.textContent = c.label; el.appendChild(l); }
+    } else {
+      const t = document.createElement('div'); t.className = 'solo'; t.textContent = c.label; el.appendChild(t);
+    }
+    return el;
+  }
+  // Image intégrée (data:) ou nom d'un fichier du dossier images/ (avec ou sans extension), comme dans Maître des mots.
+  const EXTS = ['jpg', 'jpeg', 'png', 'webp'];
+  function picture(c) {
+    const im = document.createElement('img'); im.alt = c.label;
+    if (/^(data:|blob:|https?:)/.test(c.src)) { im.src = c.src; return im; }
+    const name = c.src.replace(/^images\//, '');
+    const noExt = !/\.[a-z0-9]{2,5}$/i.test(name);
+    let k = 0;
+    im.src = noExt ? `images/${name}.${EXTS[0]}` : `images/${name}`;
+    im.onerror = () => {
+      if (noExt && ++k < EXTS.length) { im.src = `images/${name}.${EXTS[k]}`; return; }
+      // Image introuvable : on affiche le mot en grand, comme une carte normale (rien qui ressemble à une erreur).
+      const m = document.createElement('div'); m.className = 'missing'; m.textContent = c.label || '?';
+      m.title = 'Image introuvable : images/' + name;
+      const card = im.closest('.card'); if (card) { const l = card.querySelector('.lbl'); if (l) l.remove(); }
+      im.replaceWith(m);
+    };
+    return im;
+  }
+  function layout(n) {
+    const st = $('stage'); const W = st.clientWidth - 24, H = st.clientHeight - 24;
+    let best = { cols: 1, size: 0 };
+    for (let cols = 1; cols <= n; cols++) {
+      const rows = Math.ceil(n / cols);
+      const size = Math.min((W - 12 * (cols - 1)) / cols, (H - 12 * (rows - 1)) / rows);
+      if (size > best.size) best = { cols, size };
+    }
+    const s = Math.max(50, Math.floor(best.size));
+    $('grid').style.gridTemplateColumns = `repeat(${best.cols}, ${s}px)`;
+    $('grid').style.gridAutoRows = s + 'px';
+  }
+  function render() {
+    const grid = $('grid'); grid.innerHTML = '';
+    $('stage').querySelectorAll('.cover, .empty, .pickhint').forEach(e => e.remove());
+    const picking = !!(round && round.phase === 'pick');
+    $('stage').classList.toggle('picking', picking || (!round && S.pick === 'click'));
+    $('pickOpenBtn').hidden = !picking; $('pickOpenBtn').disabled = !(picking && round.hidden.length);
+    $('hideBtn').hidden = picking;
+    const nH = +S.nHide;
+    if (cards.length < (S.pick === 'click' ? 3 : nH + 2)) {
+      grid.hidden = true;
+      const e = document.createElement('div'); e.className = 'empty';
+      e.textContent = cards.length ? `Il faut au moins ${nH + 2} cartes pour cacher ${nH} carte${nH > 1 ? 's' : ''}. Changez le réglage « Cartes cachées ».` : 'Ce jeu ne contient pas encore de cartes.';
+      $('stage').appendChild(e);
+      $('hideBtn').disabled = $('revealBtn').disabled = $('againBtn').disabled = true;
+      return;
+    }
+    grid.hidden = false;
+    const byId = Object.fromEntries(cards.map(c => [c.id, c]));
+    if (!round) {
+      cards.forEach(c => { const el = cardEl(c); if (S.pick === 'click') el.onclick = () => { startRound(); togglePick(c.id); }; grid.appendChild(el); });
+      layout(cards.length);
+      $('hideBtn').disabled = false; $('revealBtn').disabled = true; $('againBtn').disabled = true;
+      return;
+    }
+    if (picking) {
+      // L'enseignant voit toutes les cartes et touche celles à cacher (un 2e clic la remet).
+      round.order.forEach(id => { const el = cardEl(byId[id], round.hidden.includes(id) ? 'gap' : ''); el.onclick = () => togglePick(id); grid.appendChild(el); });
+      layout(round.order.length);
+      const h = document.createElement('div'); h.className = 'pickhint';
+      h.textContent = round.hidden.length ? round.hidden.length + ' carte' + (round.hidden.length > 1 ? 's' : '') + ' cachée' + (round.hidden.length > 1 ? 's' : '') + ' — « Ouvrir les yeux » quand c\'est prêt' : 'Touchez la carte à cacher';
+      $('stage').appendChild(h);
+      $('hideBtn').disabled = true; $('revealBtn').disabled = true; $('againBtn').disabled = false;
+      return;
+    }
+    const gapMode = round.gap;
+    round.order.forEach(id => {
+      const hidden = round.hidden.includes(id);
+      if (hidden && !gapMode) return;
+      grid.appendChild(cardEl(byId[id], hidden ? (round.phase === 'shown' ? 'gap revealed' : 'gap') : ''));
+    });
+    if (!gapMode && round.phase === 'shown') round.hidden.forEach(id => grid.appendChild(cardEl(byId[id], 'revealed')));
+    layout(gapMode || round.phase === 'shown' ? round.order.length : round.order.length - round.hidden.length);
+    $('hideBtn').disabled = true;
+    $('revealBtn').disabled = round.phase !== 'ask';
+    $('againBtn').disabled = false;
+  }
+  function shuffled(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  const openEyes = () => { round.phase = 'ask'; render(); say([{ text: PH.open, audio: SOUNDS.open }, { text: PH.ask, audio: SOUNDS.ask }]); };
+  function togglePick(id) {
+    if (!round || round.phase !== 'pick') return;
+    const i = round.hidden.indexOf(id);
+    if (i >= 0) round.hidden.splice(i, 1);
+    else if (round.hidden.length < cards.length - 2) round.hidden.push(id);
+    render();
+  }
+  function pickDone() {
+    if (!round || round.phase !== 'pick' || !round.hidden.length) return;
+    if (S.shuffle) round.order = shuffled(round.order);
+    openEyes();
+  }
+  function startRound() {
+    if (S.pick === 'click') {
+      round = { hidden: [], order: cards.map(c => c.id), gap: S.gap !== false, phase: 'pick' };
+      say([{ text: PH.close, audio: SOUNDS.close }]);
+      render(); return;
+    }
+    const ids = cards.map(c => c.id), pool = ids.slice(), hidden = [];
+    while (hidden.length < +S.nHide) hidden.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+    const order = ids.slice();
+    if (S.shuffle) for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+    round = { hidden, order, gap: S.gap !== false, phase: 'cover' };
+    say([{ text: PH.close, audio: SOUNDS.close }]);
+    $('hideBtn').disabled = $('revealBtn').disabled = $('againBtn').disabled = true;
+    const cv = document.createElement('div'); cv.className = 'cover';
+    const secs = +S.secs;
+    cv.innerHTML = '<svg class="eyes" viewBox="0 0 240 120" role="img" aria-label="Yeux fermés"><path d="M20 50 Q60 95 100 50" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round"/><path d="M140 50 Q180 95 220 50" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round"/><path d="M35 72 l-10 16 M60 82 v18 M85 72 l10 16 M155 72 l-10 16 M180 82 v18 M205 72 l10 16" stroke="currentColor" stroke-width="8" stroke-linecap="round"/></svg>'
+      + `<div class="count" id="count">${secs || ''}</div><button class="btn big primary" id="openBtn" type="button">Ouvrir les yeux</button><div class="sub">Espace ou clic pour continuer</div>`;
+    $('stage').appendChild(cv);
+    const open = () => { clearInterval(timer); timer = null; openEyes(); };
+    cv.querySelector('#openBtn').onclick = open;
+    if (secs > 0) {
+      let left = secs;
+      timer = setInterval(() => { left--; const c = $('count'); if (c) c.textContent = left > 0 ? left : ''; if (left <= 0) open(); }, 1000);
+    }
+  }
+  const reveal = () => {
+    if (!(round && round.phase === 'ask')) return;
+    round.phase = 'shown'; render();
+    const byId = Object.fromEntries(cards.map(c => [c.id, c]));
+    say(round.hidden.map(id => ({ text: answer(byId[id]), audio: byId[id].audio })));
+  };
+  const again = () => { clearInterval(timer); stopAll(); lastSeq = []; round = null; render(); };
+
+  $('pickOpenBtn').onclick = pickDone;
+  $('hideBtn').onclick = startRound; $('revealBtn').onclick = reveal; $('againBtn').onclick = again;
+  document.addEventListener('keydown', e => {
+    if (e.target.matches('input, select')) return;
+    if (e.code !== 'Space' && e.code !== 'Enter') return;
+    if (e.code === 'Enter' && e.target.matches('button')) return;
+    e.preventDefault();
+    if (!round) { if (!$('hideBtn').disabled) startRound(); }
+    else if (round.phase === 'pick') pickDone();
+    else if (round.phase === 'cover') $('openBtn') && $('openBtn').click();
+    else if (round.phase === 'ask') reveal(); else again();
+  });
+  [['nHide', 'value'], ['pick', 'value'], ['shuffle', 'checked'], ['gap', 'checked'], ['secs', 'value'], ['showWords', 'checked'], ['audio', 'checked'], ['accent', 'value'], ['gender', 'value'], ['voice', 'value'], ['rate', 'value']].forEach(([id, prop]) => {
+    $(id).onchange = () => { S[id] = $(id)[prop]; if (id === 'accent' || id === 'gender') { S.voice = ''; loadVoices(); } save(); if (id === 'accent' || id === 'gender' || id === 'voice' || id === 'rate' || (id === 'audio' && S.audio)) { say('Hello!', true); return; } if (!round) render(); else if (id === 'showWords') render(); };
+  });
+  const closeOpts = () => { $('optsPanel').hidden = true; $('optsBtn').classList.remove('on'); $('optsBtn').setAttribute('aria-expanded', 'false'); };
+  $('optsBtn').onclick = e => { e.stopPropagation(); const open = $('optsPanel').hidden; $('optsPanel').hidden = !open; $('optsBtn').classList.toggle('on', open); $('optsBtn').setAttribute('aria-expanded', String(open)); };
+  $('optsPanel').addEventListener('click', e => e.stopPropagation());
+  document.addEventListener('click', closeOpts);
+  $('fsBtn').onclick = () => { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); } catch (e) {} };
+  document.addEventListener('fullscreenchange', () => setTimeout(render, 60));
+  window.addEventListener('resize', render);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(render);
+  render();
+})();
+</script>
+
+<script data-goatcounter="https://euryale.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
