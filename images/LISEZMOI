@@ -1,1 +1,11 @@
-
+Les images de vos jeux What's missing? sont déjà intégrées à la suite (commun/images-suite.js) : elles s'affichent partout,
+même sans internet. Ce dossier sert seulement à en REMPLACER une, sur GitHub (il n'est pas lu quand on ouvre la suite par double-clic ;
+dans ce cas, utilisez 🖼️ Mes images dans Cartes d'identité).
+Nom du fichier = question-réponse : age-7.png, brothers-2.png, sisters-0.png, favColor-vert.png,
+pet-chat.png, hobbies-foot.png, subject-maths.png. Formats : png, jpg, jpeg, webp ou svg.
+Réponses possibles :
+  age : 6 7 8 9 10        brothers / sisters : 0 1 2 3
+  favColor : rouge bleu vert jaune rose violet orange noir blanc
+  pet : chien chat lapin poisson oiseau aucun
+  hobbies : foot danse dessin lecture natation equitation musique jeux
+  subject : francais maths anglais sciences sport histgeo arts musique
