@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cartes d'identité – générateur</title>
+<style>
+:root{--bg:#FFF8F1;--ink:#3B2F3A;--soft:#7A6A78;--line:#F0DCE4;--accent:#E8638C;--accent2:#7C6CD8;--ok:#3DAA5C}
+*{box-sizing:border-box} html,body{margin:0}
+body{font-family:"Nunito","Trebuchet MS","Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+button{font-family:inherit;cursor:pointer}
+header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px;background:#fff;border-bottom:3px solid var(--line);position:sticky;top:0;z-index:5}
+header h1{font-size:1.3rem;margin:0 10px 0 0;color:var(--accent)}
+.btn{border:none;border-radius:14px;padding:9px 13px;font-size:.98rem;font-weight:700;background:#F4EEF6;color:var(--ink)}
+.btn:hover{filter:brightness(.96)} .btn.primary{background:var(--accent);color:#fff} .btn.violet{background:var(--accent2);color:#fff} .btn.green{background:var(--ok);color:#fff}
+.btn.armed,.btn.danger.armed{background:#E74C3C;color:#fff}
+.btn:disabled{opacity:.6}
+select{font-family:inherit;font-size:.95rem;padding:8px;border-radius:12px;border:2px solid var(--line)}
+main{display:grid;grid-template-columns:260px 1fr;gap:16px;padding:16px}
+#side{background:#fff;border-radius:20px;padding:10px;box-shadow:0 4px 0 var(--line);align-self:start;position:sticky;top:76px;max-height:calc(100vh - 92px);overflow:auto}
+#count{font-weight:800;color:var(--soft);margin:2px 4px 8px}
+.mini{display:block;width:100%;border:3px solid transparent;background:#FBF7FB;border-radius:14px;padding:4px;margin-bottom:8px;text-align:center;font-weight:800;color:var(--ink)}
+.mini svg{width:100%;height:auto;display:block}
+.mini.sel{border-color:var(--accent);background:#FFF0F5}
+#editor{background:#fff;border-radius:20px;padding:14px;box-shadow:0 4px 0 var(--line)}
+.preview{max-width:760px;margin:0 auto 12px;line-height:0;box-shadow:0 3px 12px rgba(0,0,0,.08);border-radius:18px}
+.preview svg{width:100%;height:auto}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row input{flex:1;min-width:180px;font-size:1.3rem;font-weight:800;padding:9px 14px;border-radius:14px;border:3px solid var(--line);font-family:inherit;color:var(--ink)}
+.hint{font-size:.85rem;color:var(--soft);margin:6px 2px 4px}
+.group{margin:10px 0 14px}
+.group h3{margin:0 0 6px;font-size:1rem;color:var(--ink)} .group h3 small{font-weight:600;color:var(--soft);margin-left:8px;font-style:italic}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.th{width:104px;border:3px solid var(--line);background:#fff;border-radius:16px;padding:4px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.76rem;color:var(--soft);font-weight:700}
+.th svg{width:100%;height:auto;display:block}
+.th.sel{border-color:var(--accent);background:#FFF0F5;color:var(--accent)}
+.empty{padding:24px;text-align:center;color:var(--soft)}
+#imgView{display:none;position:fixed;inset:0;background:rgba(40,30,45,.55);z-index:20;overflow:auto;padding:24px}
+#imgView .box{background:#fff;border-radius:22px;max-width:1100px;margin:0 auto;padding:16px}
+#imgView .top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:6px}
+.imgopt .imgbtns{display:flex;gap:4px}
+.imgopt .imgbtns button{border:none;background:#F4EEF6;border-radius:8px;padding:3px 8px;font-size:.95rem}
+#bingoView{display:none;position:fixed;inset:0;background:rgba(40,30,45,.55);z-index:22;overflow:auto;padding:20px}
+.bgbox{background:#fff;border-radius:22px;max-width:1200px;margin:0 auto;padding:16px}
+.bgbox .top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.bgset{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:8px 0;font-weight:700;font-size:.95rem}
+.bgset label{display:flex;gap:6px;align-items:center}
+.bgset label.big{font-size:1.1rem;color:var(--accent)}
+#bgCount{width:80px;font-size:1.2rem;font-weight:800;padding:6px 8px;border-radius:12px;border:3px solid var(--accent);font-family:inherit}
+#bgPrev{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.bgpage{line-height:0;box-shadow:0 3px 10px rgba(0,0,0,.1);border-radius:14px} .bgpage svg{width:100%;height:auto}
+#callView{display:none;position:fixed;inset:0;background:#2E3F74;z-index:40;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+#callBig{width:min(62vh,80vw);aspect-ratio:1;background:#fff;border-radius:40px;line-height:0}
+#callBig svg{width:100%;height:100%} .callEnd{font-size:10rem;line-height:1;text-align:center;padding-top:20%}
+.callbar{display:flex;gap:14px;align-items:center;color:#fff;font-weight:900;font-size:1.4rem}
+.cbtn{border:none;border-radius:18px;background:rgba(255,255,255,.2);color:#fff;font-size:1.6rem;font-weight:900;padding:10px 18px;font-family:inherit;cursor:pointer}
+.cbtn.go{background:#3DAA5C}
+#callHist{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;max-width:92vw}
+#callHist svg{width:64px;height:64px;background:#fff;border-radius:12px}
+#galView{display:none;position:fixed;inset:0;background:rgba(40,30,45,.55);z-index:30;overflow:auto;padding:24px}
+#galView .box{background:#fff;border-radius:22px;max-width:1100px;margin:0 auto;padding:16px}
+#galView .top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+#galGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+.gi{border:3px solid var(--line);background:#fff;border-radius:14px;padding:6px;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:.75rem;color:var(--soft);font-weight:700;word-break:break-all}
+.gi img{width:100%;aspect-ratio:1;object-fit:contain}
+.gi:hover{border-color:var(--accent)}
+.imgopt small{font-size:.68rem;color:var(--ok)}
+#avView{display:none;position:fixed;inset:0;background:rgba(40,30,45,.55);z-index:25;overflow:auto;padding:20px}
+.avbox{display:grid;grid-template-columns:minmax(260px,38%) 1fr;gap:16px;background:#fff;border-radius:22px;max-width:1200px;margin:0 auto;padding:16px}
+.avleft{align-self:start;position:sticky;top:0}
+#avPrev{border-radius:18px;overflow:hidden;line-height:0} #avPrev svg{width:100%;height:auto}
+#avName{font-size:1.6rem;font-weight:900;text-align:center;margin:8px 0}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.tab{border:none;border-radius:16px;background:#F7F1F8;padding:8px 10px;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:74px;font-weight:700;color:var(--soft);font-size:.8rem}
+.tab .ico{font-size:1.8rem;line-height:1} .tab.active{background:var(--accent);color:#fff}
+.sw{width:54px;height:54px;border-radius:50%;border:4px solid #fff;box-shadow:0 0 0 2px var(--line)} .sw.sel{box-shadow:0 0 0 4px var(--accent)}
+.th .none{width:100%;aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:2.4rem;color:#C9B8C6}
+@media (max-width:820px){ .avbox{grid-template-columns:1fr} .avleft{position:static} }
+.menuwrap{position:relative}
+#toolsMenu{position:absolute;right:0;top:calc(100% + 6px);background:#fff;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.18);padding:10px;display:flex;flex-direction:column;gap:6px;z-index:15;min-width:230px}
+#toolsMenu[hidden]{display:none}
+#toolsMenu .btn{text-align:left}
+a.btn{text-decoration:none;color:var(--ink)}
+.navrow{display:flex;justify-content:center;gap:10px;margin:0 0 10px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 20px;border-radius:14px;font-weight:700;opacity:0;transition:opacity .3s;pointer-events:none;z-index:60}
+.toast.show{opacity:1}
+@media (max-width:820px){ main{grid-template-columns:1fr} #side{position:static;max-height:none} }
+</style>
+</head>
+<body>
+<header>
+  <a class="btn" id="homeLink" href="prof.html" title="Espace enseignant" hidden>🏠</a>
+  <h1>🪪 Cartes d'identité</h1>
+  <button class="btn primary" id="bNew">➕ Nouvelle carte</button>
+  <button class="btn" id="bImport" title="Classe exportée de « Mon avatar kawaï », ou cartes sauvegardées ici">📥 Importer</button>
+  <button class="btn" id="bImages">🖼️ Mes images</button>
+  <button class="btn green" id="bBingo">🎱 Bingo</button>
+  <select id="perPage" title="Mise en page du PDF"><option value="1">1 / page</option><option value="4">4 / page</option></select>
+  <button class="btn violet" id="bPdf">📄 PDF</button>
+  <button class="btn" id="bSave" title="Enregistrer les cartes et vos images dans un fichier">📤 Sauvegarder</button>
+  <div class="menuwrap"><button class="btn" id="bTools" aria-expanded="false">⚙️ Outils ▾</button>
+    <div id="toolsMenu" hidden>
+      <button class="btn" id="bExample">🧪 Exemple 22 élèves</button>
+      <button class="btn" id="bAges" title="Répartit les âges de 6 à 10 ans entre les cartes">🎂 Varier les âges</button>
+      <button class="btn" id="bDir" title="Choisir un dossier d'images sur l'ordinateur">📂 Dossier images</button>
+      <button class="btn" id="bBw">🎨 Couleur</button>
+      <button class="btn" id="bClear">🧹 Tout effacer</button>
+    </div></div>
+  <input type="file" id="fileIn" accept=".json,application/json" multiple hidden>
+  <input type="file" id="photoIn" accept="image/*" hidden>
+  <input type="file" id="iconIn" accept="image/*" hidden>
+  <input type="file" id="iconBulk" accept="image/*" multiple hidden>
+  <input type="file" id="dirIn" webkitdirectory directory multiple hidden>
+</header>
+<main>
+  <aside id="side"><div id="count"></div><div id="list"></div></aside>
+  <section id="editor"></section>
+</main>
+<div id="imgView"><div class="box">
+  <div class="top"><h2 style="margin:0 auto 0 0">🖼️ Mes images</h2>
+    <button class="btn" id="imgBulk" title="Nom du fichier = question-réponse, ex. age-7.png, pet-chat.png, subject-maths.png">📁 Plusieurs images d'un coup</button>
+    <button class="btn primary" id="imgClose">✔ Terminé</button></div>
+  <p class="hint">🗂️ choisit une image dans votre dossier d'images ; 📁 choisit un fichier  ; ↺ revient à l’image de la suite. Pour tout charger d'un coup, nommez les fichiers « question-réponse » : <code>age-7.png</code>, <code>brothers-2.png</code>, <code>sisters-0.png</code>, <code>favColor-vert.png</code>, <code>pet-chat.png</code>, <code>hobbies-foot.png</code>, <code>subject-maths.png</code>.</p>
+  <div id="imgList"></div>
+</div></div>
+<div id="avView"><div class="box avbox">
+  <div class="avleft"><div id="avPrev"></div><div id="avName"></div>
+    <div class="row"><button class="btn" id="avRand">🎲 Au hasard</button><button class="btn" id="avCancel">✖ Annuler</button><button class="btn green" id="avOk">✔ Terminé</button></div></div>
+  <div class="avright"><div class="tabs" id="avTabs"></div><div id="avGroups"></div></div>
+</div></div>
+<div id="galView"><div class="box">
+  <div class="top"><h2 style="margin:0 auto 0 0">🗂️ Choisir une image</h2>
+    <button class="btn" id="galDir">📂 Changer de dossier</button><button class="btn" id="galClose">✖ Fermer</button></div>
+  <div id="galGrid"></div>
+</div></div>
+<div id="bingoView"><div class="box bgbox">
+  <div class="top"><h2 style="margin:0 auto 0 0">🎱 Bingo</h2>
+    <button class="btn" id="bgNew">🔀 Nouveau tirage</button>
+    <button class="btn" id="bgCall">🎙️ Tirage au TNI</button>
+    <button class="btn violet" id="bgPdf">📄 PDF du bingo</button>
+    <button class="btn primary" id="bgClose">✔ Fermer</button></div>
+  <div class="bgset">
+    <label class="big">Nombre de cartes à générer <input type="number" id="bgCount" min="1" max="60" value="22"></label>
+    <label>Grille <select id="bgSize"><option value="3">3 × 3</option><option value="4" selected>4 × 4</option><option value="5">5 × 5</option></select></label>
+    <label>PDF <select id="bgPer"><option value="1">1 carte par page A4</option><option value="2">2 cartes par page A4</option></select></label>
+  </div>
+  <div class="bgset"><strong>Questions :</strong> <label><input type="checkbox" id="bgc_age" checked> Âge</label><label><input type="checkbox" id="bgc_brothers" checked> Frères</label><label><input type="checkbox" id="bgc_sisters" checked> Sœurs</label><label><input type="checkbox" id="bgc_favColor" checked> Couleur préférée</label><label><input type="checkbox" id="bgc_pet" checked> Animal</label><label><input type="checkbox" id="bgc_hobbies" checked> Loisirs</label><label><input type="checkbox" id="bgc_subject" checked> Matière préférée</label></div>
+  <div class="bgset">
+    <label><input type="checkbox" id="bgClass"> Seulement les réponses de la classe</label>
+    <label><input type="checkbox" id="bgFree" checked> Case centrale libre (3×3, 5×5)</label>
+    <label><input type="checkbox" id="bgName"> Ligne pour écrire un prénom (« Find someone who… »)</label>
+    <label><input type="checkbox" id="bgCaller" checked> Planche d'appel à découper à la fin du PDF</label>
+  </div>
+  <p class="hint" id="bgInfo"></p>
+  <div id="bgPrev"></div>
+</div></div>
+<div id="callView">
+  <button class="cbtn" id="callClose" style="position:fixed;top:16px;right:16px">✖</button>
+  <div id="callBig"></div>
+  <div class="callbar"><span id="callCount"></span><button class="cbtn" id="callReset" title="Recommencer">↺</button><button class="cbtn go" id="callNext">Suivant ▶</button></div>
+  <div id="callHist"></div>
+</div>
+<div class="toast" id="toast"></div>
+<script src="commun/images-suite.js"></script>
+<script src="commun/avatar-svg.js"></script>
+<script src="commun/stockage.js"></script>
+<script>
+const EXAMPLE = [{"id": "ex01", "name": "Léa", "cfg": {"skin": 4, "eyes": "marron", "face": "grand", "hairColor": "noirs", "hairType": "boucles", "hairLen": "couettes", "top": "sweat", "topColor": "vert", "glasses": "non", "earrings": "non", "hand": "chat", "pet": "poisson", "hobbies": ["jeux", "lecture"], "bg": "nuages", "age": 9, "brothers": 1, "sisters": 1, "favColor": "blanc", "subject": "francais", "headband": "non"}}, {"id": "ex02", "name": "Noah", "cfg": {"skin": 7, "eyes": "bleus", "face": "surpris", "hairColor": "bruns", "hairType": "raides", "hairLen": "courts", "top": "pull", "topColor": "jaune", "glasses": "non", "earrings": "non", "hand": "livre", "pet": "lapin", "hobbies": ["musique", "equitation"], "bg": "jaune", "age": 9, "brothers": 0, "sisters": 0, "favColor": "vert", "subject": "maths", "headband": "non"}}, {"id": "ex03", "name": "Inès", "cfg": {"skin": 6, "eyes": "marron", "face": "cool", "hairColor": "noirs", "hairType": "raides", "hairLen": "queue", "top": "tshirt", "topColor": "violet", "glasses": "non", "earrings": "oui", "hand": "rien", "pet": "aucun", "hobbies": ["equitation", "dessin"], "bg": "vert", "age": 6, "brothers": 1, "sisters": 0, "favColor": "orange", "subject": "maths", "headband": "non"}}, {"id": "ex04", "name": "Adam", "cfg": {"skin": 2, "eyes": "verts", "face": "petit", "hairColor": "blonds", "hairType": "boucles", "hairLen": "courts", "top": "tshirt", "topColor": "noir", "glasses": "oui", "earrings": "non", "hand": "crayon", "pet": "chien", "hobbies": ["foot"], "bg": "bleu", "age": 8, "brothers": 0, "sisters": 0, "favColor": "jaune", "subject": "arts", "headband": "non"}}, {"id": "ex05", "name": "Jade", "cfg": {"skin": 0, "eyes": "noirs", "face": "cool", "hairColor": "roux", "hairType": "raides", "hairLen": "carre", "top": "robe", "topColor": "rose", "glasses": "non", "earrings": "oui", "hand": "ballon", "pet": "chat", "hobbies": ["natation", "foot"], "bg": "arcenciel", "age": 9, "brothers": 0, "sisters": 1, "favColor": "vert", "subject": "maths", "headband": "non"}}, {"id": "ex06", "name": "Sacha", "cfg": {"skin": 3, "eyes": "marron", "face": "petit", "hairColor": "bruns", "hairType": "raides", "hairLen": "carre", "top": "pull", "topColor": "blanc", "glasses": "oui", "earrings": "non", "hand": "baguette", "pet": "oiseau", "hobbies": ["equitation", "natation"], "bg": "rose", "age": 10, "brothers": 2, "sisters": 2, "favColor": "noir", "subject": "anglais", "headband": "non"}}, {"id": "ex07", "name": "Lina", "cfg": {"skin": 1, "eyes": "gris", "face": "surpris", "hairColor": "chatains", "hairType": "boucles", "hairLen": "chignon", "top": "tshirt", "topColor": "rouge", "glasses": "non", "earrings": "non", "hand": "chat", "pet": "poisson", "hobbies": ["lecture"], "bg": "lilas", "age": 8, "brothers": 0, "sisters": 0, "favColor": "jaune", "subject": "sciences", "headband": "non"}}, {"id": "ex08", "name": "Yanis", "cfg": {"skin": 5, "eyes": "verts", "face": "grand", "hairColor": "noirs", "hairType": "raides", "hairLen": "courts", "top": "sweat", "topColor": "bleu", "glasses": "non", "earrings": "non", "hand": "ballon", "pet": "chat", "hobbies": ["equitation"], "bg": "etoiles", "age": 10, "brothers": 0, "sisters": 1, "favColor": "violet", "subject": "sciences", "headband": "non"}}, {"id": "ex09", "name": "Chloé", "cfg": {"skin": 4, "eyes": "noirs", "face": "cool", "hairColor": "blonds", "hairType": "raides", "hairLen": "chignon", "top": "sweat", "topColor": "orange", "glasses": "non", "earrings": "non", "hand": "livre", "pet": "aucun", "hobbies": ["natation"], "bg": "nuages", "age": 10, "brothers": 3, "sisters": 0, "favColor": "vert", "subject": "sciences", "headband": "non"}}, {"id": "ex10", "name": "Malo", "cfg": {"skin": 6, "eyes": "gris", "face": "petit", "hairColor": "chatains", "hairType": "raides", "hairLen": "courts", "top": "tshirt", "topColor": "rouge", "glasses": "non", "earrings": "non", "hand": "crayon", "pet": "chien", "hobbies": ["jeux", "foot"], "bg": "etoiles", "age": 9, "brothers": 1, "sisters": 0, "favColor": "violet", "subject": "arts", "headband": "non"}}, {"id": "ex11", "name": "Aya", "cfg": {"skin": 1, "eyes": "bleus", "face": "grand", "hairColor": "bruns", "hairType": "boucles", "hairLen": "tresses", "top": "sweat", "topColor": "blanc", "glasses": "non", "earrings": "non", "hand": "baguette", "pet": "oiseau", "hobbies": ["musique", "natation"], "bg": "vert", "age": 9, "brothers": 0, "sisters": 1, "favColor": "bleu", "subject": "histgeo", "headband": "non"}}, {"id": "ex12", "name": "Gabriel", "cfg": {"skin": 2, "eyes": "marron", "face": "surpris", "hairColor": "bruns", "hairType": "raides", "hairLen": "courts", "top": "pull", "topColor": "orange", "glasses": "oui", "earrings": "non", "hand": "rien", "pet": "lapin", "hobbies": ["equitation"], "bg": "jaune", "age": 7, "brothers": 2, "sisters": 2, "favColor": "rouge", "subject": "histgeo", "headband": "non"}}, {"id": "ex13", "name": "Zoé", "cfg": {"skin": 3, "eyes": "marron", "face": "surpris", "hairColor": "noirs", "hairType": "boucles", "hairLen": "queue", "top": "robe", "topColor": "jaune", "glasses": "non", "earrings": "non", "hand": "rien", "pet": "chat", "hobbies": ["musique"], "bg": "bleu", "age": 6, "brothers": 1, "sisters": 1, "favColor": "rose", "subject": "musique", "headband": "non"}}, {"id": "ex14", "name": "Rayan", "cfg": {"skin": 0, "eyes": "marron", "face": "grand", "hairColor": "roux", "hairType": "raides", "hairLen": "courts", "top": "tshirt", "topColor": "noir", "glasses": "oui", "earrings": "non", "hand": "ballon", "pet": "poisson", "hobbies": ["equitation", "dessin"], "bg": "arcenciel", "age": 6, "brothers": 1, "sisters": 0, "favColor": "noir", "subject": "musique", "headband": "non"}}, {"id": "ex15", "name": "Louise", "cfg": {"skin": 5, "eyes": "bleus", "face": "cool", "hairColor": "blonds", "hairType": "raides", "hairLen": "longs", "top": "sweat", "topColor": "bleu", "glasses": "non", "earrings": "oui", "hand": "baguette", "pet": "lapin", "hobbies": ["jeux", "lecture"], "bg": "lilas", "age": 6, "brothers": 0, "sisters": 0, "favColor": "rose", "subject": "francais", "headband": "non"}}, {"id": "ex16", "name": "Nathan", "cfg": {"skin": 7, "eyes": "marron", "face": "petit", "hairColor": "bruns", "hairType": "boucles", "hairLen": "courts", "top": "tshirt", "topColor": "rose", "glasses": "non", "earrings": "non", "hand": "livre", "pet": "chien", "hobbies": ["lecture", "dessin"], "bg": "rose", "age": 6, "brothers": 1, "sisters": 1, "favColor": "rouge", "subject": "arts", "headband": "non"}}, {"id": "ex17", "name": "Maïssa", "cfg": {"skin": 7, "eyes": "marron", "face": "grand", "hairColor": "noirs", "hairType": "raides", "hairLen": "longs", "top": "pull", "topColor": "violet", "glasses": "non", "earrings": "non", "hand": "chat", "pet": "oiseau", "hobbies": ["lecture", "jeux"], "bg": "arcenciel", "age": 10, "brothers": 1, "sisters": 2, "favColor": "rouge", "subject": "musique", "headband": "non"}}, {"id": "ex18", "name": "Hugo", "cfg": {"skin": 2, "eyes": "gris", "face": "petit", "hairColor": "chatains", "hairType": "raides", "hairLen": "carre", "top": "sweat", "topColor": "vert", "glasses": "oui", "earrings": "non", "hand": "crayon", "pet": "aucun", "hobbies": ["danse"], "bg": "bleu", "age": 7, "brothers": 3, "sisters": 0, "favColor": "jaune", "subject": "maths", "headband": "non"}}, {"id": "ex19", "name": "Camille", "cfg": {"skin": 3, "eyes": "verts", "face": "surpris", "hairColor": "bruns", "hairType": "raides", "hairLen": "tresses", "top": "sweat", "topColor": "noir", "glasses": "non", "earrings": "oui", "hand": "livre", "pet": "chat", "hobbies": ["equitation", "danse"], "bg": "vert", "age": 8, "brothers": 1, "sisters": 1, "favColor": "blanc", "subject": "histgeo", "headband": "non"}}, {"id": "ex20", "name": "Ibrahim", "cfg": {"skin": 6, "eyes": "marron", "face": "cool", "hairColor": "noirs", "hairType": "boucles", "hairLen": "courts", "top": "pull", "topColor": "jaune", "glasses": "non", "earrings": "non", "hand": "rien", "pet": "aucun", "hobbies": ["foot", "musique"], "bg": "jaune", "age": 7, "brothers": 1, "sisters": 1, "favColor": "bleu", "subject": "histgeo", "headband": "non"}}, {"id": "ex21", "name": "Emma", "cfg": {"skin": 0, "eyes": "noirs", "face": "grand", "hairColor": "roux", "hairType": "raides", "hairLen": "chignon", "top": "robe", "topColor": "rouge", "glasses": "non", "earrings": "non", "hand": "crayon", "pet": "poisson", "hobbies": ["dessin", "danse"], "bg": "etoiles", "age": 7, "brothers": 0, "sisters": 1, "favColor": "bleu", "subject": "sciences", "headband": "non"}}, {"id": "ex22", "name": "Tom", "cfg": {"skin": 5, "eyes": "gris", "face": "surpris", "hairColor": "bruns", "hairType": "raides", "hairLen": "courts", "top": "pull", "topColor": "blanc", "glasses": "non", "earrings": "non", "hand": "baguette", "pet": "oiseau", "hobbies": ["foot"], "bg": "nuages", "age": 10, "brothers": 2, "sisters": 2, "favColor": "violet", "subject": "anglais", "headband": "non"}}];
+// =========================================================
+//  Générateur de cartes d'identité — application
+// =========================================================
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+const $=id=>document.getElementById(id);
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),2600); }
+
+// ---------- Réponses possibles ----------
+const PET_OPTS=[{v:'chien',t:'un chien'},{v:'chat',t:'un chat'},{v:'lapin',t:'un lapin'},{v:'poisson',t:'un poisson'},{v:'oiseau',t:'un oiseau'},{v:'aucun',t:"pas d'animal"}];
+const HOBBY_OPTS=[{v:'foot',t:'le football'},{v:'danse',t:'la danse'},{v:'dessin',t:'le dessin'},{v:'lecture',t:'la lecture'},
+  {v:'natation',t:'la natation'},{v:'equitation',t:"l'équitation"},{v:'musique',t:'la musique'},{v:'jeux',t:'les jeux vidéo'}];
+const COLOR_NAMES={rouge:'rouge',bleu:'bleu',vert:'vert',jaune:'jaune',rose:'rose',violet:'violet',orange:'orange',noir:'noir',blanc:'blanc'};
+const QUESTIONS=[
+  {key:'age',      q:'How old are you?',                       label:'Âge',              type:'one',   opts:[6,7,8,9,10].map(n=>({v:n,t:n+' ans'}))},
+  {key:'brothers', q:'How many brothers have you got?',        label:'Frères',           type:'one',   opts:[0,1,2,3].map(n=>({v:n,t:String(n)}))},
+  {key:'sisters',  q:'How many sisters have you got?',         label:'Sœurs',            type:'one',   opts:[0,1,2,3].map(n=>({v:n,t:String(n)}))},
+  {key:'favColor', q:"What's your favourite colour?",          label:'Couleur préférée', type:'one',   opts:Object.keys(COLORS).map(v=>({v,t:COLOR_NAMES[v]}))},
+  {key:'pet',      q:'Have you got a pet?',                    label:'Animal',           type:'one',   opts:PET_OPTS},
+  {key:'hobbies',  q:'What are your favourite hobbies?',       label:'Loisirs (2 max.)', type:'multi', opts:HOBBY_OPTS},
+  {key:'subject',  q:"What's your favourite subject?",         label:'Matière préférée', type:'one',   opts:SUBJECT_OPTS}
+];
+
+// ---------- Images personnelles (remplacent les dessins) ----------
+const IMG_KEY='cartesId_images';
+let CUSTOM={};
+function saveCustom(){ KV.set(IMG_KEY,CUSTOM).then(ok=>{ if(!ok) toast('Mémoire pleine : pensez à 📤 Sauvegarder.'); }); }
+const IMGBOX=(href)=>`<image href="${href}" x="-46" y="-46" width="92" height="92" preserveAspectRatio="xMidYMid meet"/>`;
+// Dessin d'une réponse, dans une boîte de -50 à 50
+let FOLDER={};   // images trouvées dans le dossier images/ à côté de la page
+const img=k=>CUSTOM[k]||FOLDER[k]||(typeof EMBED_IMG!=='undefined'&&EMBED_IMG[k])||null;
+function pic(key,v,bw){
+  const c=img(key+':'+v);
+  if(c) return IMGBOX(c);
+  if(key==='age') return cakeIcon(v);
+  if(key==='brothers') return siblingsIcon(v,0);
+  if(key==='sisters') return siblingsIcon(0,v);
+  if(key==='favColor') return colorIcon(v,bw);
+  if(key==='pet') return petIcon(v);
+  if(key==='hobbies') return `<g transform="scale(2.3)">${HOBBY[v]||''}</g>`;
+  if(key==='subject') return SUBJECTS[v]||UNKNOWN;
+  return UNKNOWN;
+}
+function siblingsPic(b,s){
+  if(b==null && s==null) return UNKNOWN;
+  b=b||0; s=s||0;
+  const cb=img('brothers:'+b), cs=img('sisters:'+s);
+  // Seulement des frères, ou seulement des sœurs : une seule image
+  if(b>0 && s===0) return cb?IMGBOX(cb):siblingsIcon(b,0);
+  if(s>0 && b===0) return cs?IMGBOX(cs):siblingsIcon(0,s);
+  // Enfant unique : une seule image
+  if(b===0 && s===0){ const c0=cb||cs; return c0?IMGBOX(c0):siblingsIcon(0,0); }
+  // Frères et sœurs : les deux images côte à côte
+  if(cb||cs){
+    const half=(href,dflt,x)=>`<g transform="translate(${x},0) scale(.55)">${href?IMGBOX(href):dflt}</g>`;
+    return half(cb,siblingsIcon(b,0),-28)+`<path d="M-6,0 h12 M0,-6 v12" stroke="#3B2A2A" stroke-width="3.5" stroke-linecap="round"/>`+half(cs,siblingsIcon(0,s),28);
+  }
+  return siblingsIcon(b,s);
+}
+function hobbiesPic(h){
+  h=(h||[]).slice(0,2);
+  if(!h.length) return `<g transform="scale(2.2)" opacity=".35">${CAT.hobby}</g><path d="M-30,-30 L30,30" stroke="#3B2A2A" stroke-width="5" stroke-linecap="round"/>`;
+  if(h.length===1) return pic('hobbies',h[0]);
+  return `<g transform="translate(-25,0) scale(.58)">${pic('hobbies',h[0])}</g><g transform="translate(25,0) scale(.58)">${pic('hobbies',h[1])}</g>`;
+}
+const SILHOUETTE=`<rect x="40" y="50" width="412" height="433" fill="#F3EEF4"/><g transform="translate(246,300) scale(5.2)" opacity=".5">${kid(0,0,1,false,'#ccc')}</g>`;
+
+// ---------- Une carte ----------
+let CID=0;
+function idCardSVG(it,bw){
+  const W=1123,H=794, u='k'+(CID++);
+  let portrait;
+  if(it.photo) portrait=`<image href="${it.photo}" x="40" y="50" width="412" height="433" preserveAspectRatio="xMidYMid slice" clip-path="url(#${u}c)"/>`;
+  else if(it.cfg) portrait=avatarSVG({...DEFAULT,...it.cfg,hobbies:[],pet:'aucun'},'0 0 400 420','x="40" y="50" width="412" height="433"');
+  else portrait=SILHOUETTE;
+  const cell=(x,y,cat,inner)=>`<g transform="translate(${x},${y})">
+      <rect width="296" height="222" rx="22" fill="#fff" stroke="#3B2A2A" stroke-width="3"/>
+      <circle cx="34" cy="34" r="22" fill="#F1ECF2" stroke="#444" stroke-width="1.5"/><g transform="translate(34,34)">${CAT[cat]}</g>
+      <g transform="translate(148,118) scale(1.9)">${inner}</g></g>`;
+  const x0=486,y0=44,dx=312,dy=238;
+  const v=(k)=>it[k]==null?UNKNOWN:pic(k,it[k],bw);
+  const nm=it.name||'';
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">
+    <defs><clipPath id="${u}c"><rect x="40" y="50" width="412" height="433" rx="22"/></clipPath>${bw?BW_DEFS(u+'bw'):''}</defs>
+    <g ${bw?`filter="url(#${u}bw)"`:''}>
+    <rect x="4" y="4" width="${W-8}" height="${H-8}" rx="34" fill="#fff" stroke="#3B2A2A" stroke-width="4"/>
+    <rect x="34" y="44" width="424" height="446" rx="26" fill="#fff" stroke="#3B2A2A" stroke-width="3"/>
+    ${portrait}
+    <rect x="34" y="44" width="424" height="446" rx="26" fill="none" stroke="#3B2A2A" stroke-width="3"/>
+    <g transform="translate(34,516)"><rect width="424" height="226" rx="22" fill="#fff" stroke="#3B2A2A" stroke-width="3"/>
+      <circle cx="34" cy="34" r="22" fill="#F1ECF2" stroke="#444" stroke-width="1.5"/><g transform="translate(34,34)">${CAT.name}</g>
+      <text x="212" y="142" text-anchor="middle" font-family='${FONT}' font-weight="900" font-size="${nm.length>9?60:80}" fill="#3B2A2A">${escapeHtml(nm)}</text></g>
+    ${cell(x0,y0,'age',v('age'))}
+    ${cell(x0+dx,y0,'siblings',siblingsPic(it.brothers,it.sisters))}
+    ${cell(x0,y0+dy,'color',v('favColor'))}
+    ${cell(x0+dx,y0+dy,'pet',v('pet'))}
+    ${cell(x0,y0+2*dy,'hobby',hobbiesPic(it.hobbies))}
+    ${cell(x0+dx,y0+2*dy,'subject',v('subject'))}
+  </g></svg>`;
+}
+
+// ---------- Données ----------
+const KEY='cartesId_cartes';
+let cards=[]; let cur=-1; let bw=false;
+function save(){ KV.set(KEY,cards).then(ok=>{ if(!ok) toast('Mémoire pleine : pensez à 📤 Sauvegarder.'); }); }
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function blank(){ return {id:newId(),name:'',cfg:null,photo:null,age:null,brothers:null,sisters:null,favColor:null,pet:null,hobbies:[],subject:null}; }
+function fromAvatar(it){
+  const c=it.cfg||{};
+  return {id:it.id||newId(),name:it.name||'',cfg:c,photo:null,age:c.age??null,brothers:c.brothers??null,sisters:c.sisters??null,
+    favColor:c.favColor??null,pet:c.pet??null,hobbies:(c.hobbies||[]).slice(0,2),subject:c.subject??null};
+}
+
+// ---------- Affichage ----------
+function renderList(){
+  $('count').textContent=cards.length?`${cards.length} carte${cards.length>1?'s':''}`:'Aucune carte';
+  $('list').innerHTML=cards.map((it,i)=>`<button class="mini ${i===cur?'sel':''}" data-i="${i}">${idCardSVG(it,bw)}<span>${escapeHtml(it.name||'(sans prénom)')}</span></button>`).join('')
+    || `<div class="empty">Cliquez sur ➕ Nouvelle carte, ou importez la classe du générateur d'avatars.</div>`;
+}
+function renderEditor(){
+  const ed=$('editor');
+  if(cur<0||!cards[cur]){ ed.innerHTML=`<div class="empty">Choisissez une carte à gauche, ou créez-en une.</div>`; return; }
+  const it=cards[cur];
+  let h=`<div class="navrow"><button class="btn" id="fPrev" ${cur<=0?'disabled':''} title="Page préc. ou Ctrl + ←">◀ Élève précédent</button><span class="hint">${cur+1} / ${cards.length}</span><button class="btn" id="fNext" ${cur>=cards.length-1?'disabled':''} title="Page suiv. ou Ctrl + →">Élève suivant ▶</button></div>
+  <div class="preview">${idCardSVG(it,bw)}</div>
+  <div class="row"><input id="fName" maxlength="18" placeholder="Prénom" value="${escapeHtml(it.name)}">
+    <button class="btn green" id="fAvatar">🎨 ${it.cfg?'Modifier':'Créer'} l’avatar</button>
+    <button class="btn" id="fPhoto">📷 Image du portrait</button>
+    <button class="btn" id="fGal">🗂️ Portrait du dossier</button>
+    ${it.photo?'<button class="btn" id="fPhotoDel">✖ Retirer l’image</button>':''}
+    <button class="btn danger" id="fDel">🗑️ <span id="fDelTxt">Supprimer la carte</span></button></div>
+  <p class="hint">Portrait : ${it.photo?'image personnelle':(it.cfg?'avatar':'silhouette — 🎨 créez l’avatar ou ajoutez une image')}. Le prénom seulement.</p>`;
+  for(const Q of QUESTIONS){
+    h+=`<div class="group"><h3>${Q.label} <small>${Q.q}</small></h3><div class="opts">`;
+    for(const o of Q.opts){
+      const sel = Q.type==='multi' ? (it.hobbies||[]).includes(o.v) : String(it[Q.key])===String(o.v);
+      h+=`<button class="th ${sel?'sel':''}" data-k="${Q.key}" data-v="${o.v}" title="${o.t}"><svg viewBox="-60 -56 120 112">${pic(Q.key,o.v,false)}</svg>${o.t}</button>`;
+    }
+    h+=`</div></div>`;
+  }
+  ed.innerHTML=h;
+  $('fName').oninput=e=>{ it.name=e.target.value; save(); $('editor').querySelector('.preview').innerHTML=idCardSVG(it,bw); renderList(); };
+  $('fPhoto').onclick=()=>{ $('photoIn').click(); };
+  $('fPrev').onclick=()=>goCard(-1); $('fNext').onclick=()=>goCard(1);
+  $('fAvatar').onclick=openAvatar;
+  $('fGal').onclick=()=>pickFromFolder(url=>{ it.photo=url; save(); renderAll(); });
+  if($('fPhotoDel')) $('fPhotoDel').onclick=()=>{ it.photo=null; save(); renderAll(); };
+  $('fDel').onclick=()=>{
+    const b=$('fDel');
+    if(!b.classList.contains('armed')){ b.classList.add('armed'); $('fDelTxt').textContent='Sûr ?'; setTimeout(()=>{ if(b.isConnected){ b.classList.remove('armed'); $('fDelTxt').textContent='Supprimer la carte'; } },3000); return; }
+    cards.splice(cur,1); cur=Math.min(cur,cards.length-1); save(); renderAll();
+  };
+}
+function renderAll(){ renderList(); renderEditor(); }
+function goCard(d){ if(!cards.length) return; const n=Math.max(0,Math.min(cards.length-1,cur+d)); if(n===cur) return; cur=n; renderAll(); const m=document.querySelector('.mini.sel'); if(m) m.scrollIntoView({block:'nearest'}); }
+// Élève précédent / suivant : Page préc. / Page suiv. (ou Ctrl + ← / →), hors des champs de saisie
+document.addEventListener('keydown',e=>{
+  if(/^(INPUT|TEXTAREA|SELECT)$/.test((e.target||{}).tagName||'')) return;
+  const prev=e.key==='PageUp'||(e.ctrlKey&&e.key==='ArrowLeft'), next=e.key==='PageDown'||(e.ctrlKey&&e.key==='ArrowRight');
+  if(prev){ e.preventDefault(); goCard(-1); } if(next){ e.preventDefault(); goCard(1); }
+});
+// Menu Outils
+$('bTools').onclick=e=>{ e.stopPropagation(); const m=$('toolsMenu'); m.hidden=!m.hidden; $('bTools').setAttribute('aria-expanded',String(!m.hidden)); };
+$('toolsMenu').addEventListener('click',e=>{ if(e.target.closest('#bClear')) return; e.stopPropagation(); $('toolsMenu').hidden=true; });
+document.addEventListener('click',e=>{ if(!e.target.closest('.menuwrap')) $('toolsMenu').hidden=true; });
+if(/[?&]mode=prof/.test(location.search)) $('homeLink').hidden=false;
+$('list').addEventListener('click',e=>{ const b=e.target.closest('.mini'); if(!b) return; cur=+b.dataset.i; renderAll(); });
+$('editor').addEventListener('click',e=>{
+  const b=e.target.closest('[data-k]'); if(!b) return;
+  const it=cards[cur], k=b.dataset.k; let v=b.dataset.v;
+  if(['age','brothers','sisters'].includes(k)) v=+v;
+  if(k==='hobbies'){ const h=it.hobbies||(it.hobbies=[]); const i=h.indexOf(v); if(i>=0) h.splice(i,1); else { h.push(v); if(h.length>2) h.shift(); } }
+  else it[k]=(String(it[k])===String(v))?null:v;
+  save(); renderAll();
+});
+
+// ---------- Images : lecture et réduction ----------
+function readImage(file,max,type='image/png'){
+  return new Promise((res,rej)=>{
+    const fr=new FileReader();
+    fr.onload=()=>{ const img=new Image(); img.onload=()=>{
+      const k=Math.min(1,max/Math.max(img.width,img.height)); const cv=document.createElement('canvas');
+      cv.width=Math.round(img.width*k); cv.height=Math.round(img.height*k);
+      const ctx=cv.getContext('2d'); if(type==='image/jpeg'){ ctx.fillStyle='#fff'; ctx.fillRect(0,0,cv.width,cv.height); }
+      ctx.drawImage(img,0,0,cv.width,cv.height); res(cv.toDataURL(type,.9)); };
+      img.onerror=rej; img.src=fr.result; };
+    fr.onerror=rej; fr.readAsDataURL(file);
+  });
+}
+$('photoIn').onchange=async e=>{
+  const f=e.target.files[0]; e.target.value=''; if(!f||cur<0) return;
+  try{ cards[cur].photo=await readImage(f,700,'image/jpeg'); save(); renderAll(); }catch(err){ toast('Cette image ne peut pas être lue.'); }
+};
+
+// ---------- Boutons du haut ----------
+$('bNew').onclick=()=>{ cards.push(blank()); cur=cards.length-1; save(); renderAll(); $('fName')&&$('fName').focus(); };
+$('bExample').onclick=()=>{
+  const ids=new Set(cards.map(c=>c.id)); let n=0;
+  EXAMPLE.forEach(it=>{ if(!ids.has(it.id)){ cards.push(fromAvatar(it)); n++; } });
+  if(cur<0&&cards.length) cur=0; save(); renderAll(); toast(n+' cartes d’exemple ajoutées.');
+};
+$('bImport').onclick=()=>$('fileIn').click();
+$('fileIn').onchange=async e=>{
+  const files=[...e.target.files]; e.target.value=''; let added=0, updated=0, imgs=0; const bad=[];
+  for(const f of files){
+    try{
+      const data=JSON.parse(await f.text());
+      if(data && data.images){ Object.assign(CUSTOM,data.images); imgs+=Object.keys(data.images).length; saveCustom(); }
+      let arr=[];
+      if(data && data.app==='cartes-identite') arr=(data.cartes||[]).map(c=>({...blank(),...c}));
+      else arr=(Array.isArray(data)?data:(data.classe||[])).filter(x=>x&&x.cfg).map(fromAvatar);
+      for(const c of arr){ const k=cards.findIndex(x=>x.id===c.id); if(k>=0){ cards[k]=c; updated++; } else { cards.push(c); added++; } }
+    }catch(err){ bad.push(f.name); }
+  }
+  if(cur<0&&cards.length) cur=0; save(); renderAll();
+  toast(`${added} ajoutée(s), ${updated} mise(s) à jour`+(imgs?`, ${imgs} image(s)`:'')+(bad.length?` — illisible : ${bad.join(', ')}`:''));
+};
+function downloadBlob(blob,name){ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();},800); }
+const stamp=()=>{ const d=new Date(),p=n=>String(n).padStart(2,'0'); return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}_${p(d.getHours())}h${p(d.getMinutes())}`; };
+$('bSave').onclick=()=>{
+  const blob=new Blob([JSON.stringify({app:'cartes-identite',version:1,cartes:cards,images:CUSTOM})],{type:'application/json'});
+  const mo=blob.size/1048576;
+  if(mo>15&&!confirm(`Le fichier fera environ ${Math.round(mo)} Mo (à cause des photos et des images). Il peut être lent à créer et à envoyer sur un ordinateur ancien. Continuer ?`)) return;
+  downloadBlob(blob,`cartes_identite_${stamp()}.json`);
+  setTimeout(()=>toast(`Fichier sauvegardé : ${mo<1?Math.max(1,Math.round(blob.size/1024))+' Ko':mo.toFixed(1)+' Mo'}`),300);
+};
+$('bClear').onclick=()=>{
+  const b=$('bClear');
+  if(!b.classList.contains('armed')){ b.classList.add('armed'); b.textContent='Sûr ? Sauvegardez d’abord'; setTimeout(()=>{ b.classList.remove('armed'); b.textContent='🧹 Tout effacer'; },4000); return; }
+  cards=[]; cur=-1; save(); renderAll(); b.classList.remove('armed'); b.textContent='🧹 Tout effacer';
+};
+$('bAges').onclick=()=>{
+  if(!cards.length) return;
+  const ages=[]; for(let i=0;i<cards.length;i++) ages.push(6+i%5);
+  ages.sort(()=>Math.random()-.5); cards.forEach((c,i)=>c.age=ages[i]); save(); renderAll(); toast('Âges répartis de 6 à 10 ans.');
+};
+$('bBw').onclick=()=>{ bw=!bw; $('bBw').textContent=bw?'⚫ Noir et blanc':'🎨 Couleur'; renderAll(); };
+
+// ---------- Mes images ----------
+function renderImages(){
+  let h='';
+  for(const Q of QUESTIONS){
+    h+=`<div class="group"><h3>${Q.label} <small>${Q.q}</small></h3><div class="opts">`;
+    for(const o of Q.opts){
+      const k=Q.key+':'+o.v, has=!!CUSTOM[k];
+      h+=`<div class="th imgopt ${has?'sel':''}"><svg viewBox="-60 -56 120 112">${pic(Q.key,o.v,false)}</svg>${o.t}
+        <div class="imgbtns"><button data-gal="${k}" title="Choisir dans le dossier d'images">🗂️</button><button data-up="${k}" title="Choisir un fichier">📁</button>${has?`<button data-rm="${k}" title="Revenir à l’image de la suite">↺</button>`:''}</div>${(!has&&FOLDER[k])?'<small>dossier images/</small>':''}</div>`;
+    }
+    h+=`</div></div>`;
+  }
+  $('imgList').innerHTML=h;
+}
+let upKey=null;
+$('bImages').onclick=()=>{ renderImages(); $('imgView').style.display='block'; };
+$('imgClose').onclick=()=>{ $('imgView').style.display='none'; renderAll(); };
+$('imgList').addEventListener('click',e=>{
+  const up=e.target.closest('[data-up]'), rm=e.target.closest('[data-rm]'), gal=e.target.closest('[data-gal]');
+  if(gal){ const k=gal.dataset.gal; pickFromFolder(url=>{ CUSTOM[k]=url; saveCustom(); renderImages(); }); return; }
+  if(up){ upKey=up.dataset.up; $('iconIn').click(); }
+  if(rm){ delete CUSTOM[rm.dataset.rm]; saveCustom(); renderImages(); }
+});
+$('iconIn').onchange=async e=>{
+  const f=e.target.files[0]; e.target.value=''; if(!f||!upKey) return;
+  try{ CUSTOM[upKey]=await readImage(f,360,'image/png'); saveCustom(); renderImages(); }catch(err){ toast('Cette image ne peut pas être lue.'); }
+};
+// Associer plusieurs images d'un coup : nom du fichier = clé (ex. age-7.png, pet-chat.png, subject-maths.png)
+$('imgBulk').onclick=()=>$('iconBulk').click();
+$('iconBulk').onchange=async e=>{
+  const files=[...e.target.files]; e.target.value=''; let ok=0; const miss=[];
+  const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  const all=[]; QUESTIONS.forEach(Q=>Q.opts.forEach(o=>all.push(Q.key+':'+o.v)));
+  for(const f of files){
+    const base=norm(f.name.replace(/\.[^.]+$/,'')).replace(/[-_ ]/g,':');
+    const k=all.find(x=>norm(x)===base);
+    if(k){ CUSTOM[k]=await readImage(f,360,'image/png'); ok++; } else miss.push(f.name);
+  }
+  saveCustom(); renderImages(); toast(ok+' image(s) associée(s)'+(miss.length?' — non reconnue(s) : '+miss.join(', '):''));
+};
+
+// ---------- PDF (chaque page est une image : aucune police à imprimer) ----------
+function svgToImage(svg){ return new Promise((res,rej)=>{ const img=new Image(); img.onload=()=>res(img); img.onerror=rej; img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg); }); }
+function dataURLtoBytes(d){ const b=atob(d.split(',')[1]); const u=new Uint8Array(b.length); for(let i=0;i<b.length;i++) u[i]=b.charCodeAt(i); return u; }
+function buildPDF(pages,PW,PH){
+  const enc=new TextEncoder(); const chunks=[]; let len=0; const offs=[];
+  const put=x=>{ const u=typeof x==='string'?enc.encode(x):x; chunks.push(u); len+=u.length; };
+  const n=pages.length; const objCount=2+n*3;
+  put('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+  const obj=(i,body)=>{ offs[i]=len; put(`${i} 0 obj\n`); body(); put('\nendobj\n'); };
+  obj(1,()=>put('<< /Type /Catalog /Pages 2 0 R >>'));
+  const kids=pages.map((_,k)=>`${3+k*3} 0 R`).join(' ');
+  obj(2,()=>put(`<< /Type /Pages /Kids [${kids}] /Count ${n} >>`));
+  pages.forEach((p,k)=>{
+    const pg=3+k*3, ct=pg+1, im=pg+2;
+    const pw=p.pw||PW, ph=p.ph||PH;
+    obj(pg,()=>put(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw} ${ph}] /Resources << /XObject << /Im${k} ${im} 0 R >> >> /Contents ${ct} 0 R >>`));
+    const cs=`q ${pw} 0 0 ${ph} 0 0 cm /Im${k} Do Q`;
+    obj(ct,()=>{ put(`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`); });
+    obj(im,()=>{ put(`<< /Type /XObject /Subtype /Image /Width ${p.w} /Height ${p.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${p.bytes.length} >>\nstream\n`); put(p.bytes); put('\nendstream'); });
+  });
+  const xref=len;
+  let x=`xref\n0 ${objCount+1}\n0000000000 65535 f \n`;
+  for(let i=1;i<=objCount;i++) x+=String(offs[i]).padStart(10,'0')+' 00000 n \n';
+  put(x+`trailer\n<< /Size ${objCount+1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
+  return new Blob(chunks,{type:'application/pdf'});
+}
+$('bPdf').onclick=async()=>{
+  if(!cards.length){ toast('Aucune carte.'); return; }
+  const per=+$('perPage').value; const btn=$('bPdf'); btn.disabled=true;
+  const PXW=2923, PXH=2067; // A4 paysage à 250 ppp
+  const pages=[];
+  try{
+    for(let p=0;p<cards.length;p+=per){
+      btn.textContent=`⏳ ${Math.min(p+per,cards.length)}/${cards.length}`;
+      const cv=document.createElement('canvas'); cv.width=PXW; cv.height=PXH;
+      const ctx=cv.getContext('2d'); ctx.fillStyle='#fff'; ctx.fillRect(0,0,PXW,PXH);
+      const group=cards.slice(p,p+per);
+      for(let k=0;k<group.length;k++){
+        const img=await svgToImage(idCardSVG(group[k],bw));
+        if(per===1){ const m=67, w=PXW-2*m, h=w*794/1123; ctx.drawImage(img,m,(PXH-h)/2,w,h); }
+        else{ const m=60, g=60, w=(PXW-2*m-g)/2, h=w*794/1123, oy=(PXH-2*h-g)/2;
+          ctx.drawImage(img, m+(k%2)*(w+g), oy+Math.floor(k/2)*(h+g), w, h); }
+      }
+      pages.push({w:PXW,h:PXH,bytes:dataURLtoBytes(cv.toDataURL('image/jpeg',.92))});
+    }
+    downloadBlob(buildPDF(pages,842,595),`cartes_identite_${per===1?'1':'4'}par_page.pdf`);
+  }catch(err){ toast('Le PDF n’a pas pu être créé.'); console.error(err); }
+  btn.disabled=false; btn.textContent='📄 PDF';
+};
+
+const CROPS={head:'92 52 216 216', headwide:'30 0 340 350', body:'100 232 200 186', hand:'232 216 118 128', pet:'10 300 106 110', full:'0 0 400 420'};
+const sw=(obj)=>Object.entries(obj).map(([v,color])=>({v,color}));
+const AV_TABS_ALL=[
+  {icon:'🙂', label:'Visage', groups:[
+    {key:'skin', label:'Ma peau', type:'swatch', options:SKINS.map((color,i)=>({v:i,color}))},
+    {key:'eyes', label:'Mes yeux', type:'swatch', options:sw(EYES)},
+    {key:'face', label:'Mon visage', type:'thumb', crop:'head', options:[
+      {v:'grand',t:'grand sourire'},{v:'petit',t:'petit sourire'},{v:'surpris',t:'surpris'},{v:'cool',t:'trop fort'}]}
+  ]},
+  {icon:'💇', label:'Cheveux', groups:[
+    {key:'hairColor', label:'Couleur', type:'swatch', options:sw(HAIR)},
+    {key:'hairType', label:'Raides, bouclés ou crépus', type:'thumb', crop:'head', options:[{v:'raides',t:'raides'},{v:'boucles',t:'bouclés'},{v:'crepus',t:'crépus'}]},
+    {key:'hairLen', label:'Coiffure', type:'thumb', crop:'headwide', options:[
+      {v:'courts',t:'courts'},{v:'ras',t:'ras'},{v:'afro',t:'afro'},{v:'nattes',t:'nattes collées'},{v:'dreads',t:'dreadlocks'},{v:'carre',t:'carré'},{v:'longs',t:'longs'},{v:'queue',t:'queue de cheval'},{v:'couettes',t:'couettes'},{v:'tresses',t:'tresses'},{v:'chignon',t:'chignon'}]}
+  ]},
+  {icon:'👕', label:'Vêtements', groups:[
+    {key:'top', label:'Je porte', type:'thumb', crop:'body', options:[
+      {v:'tshirt',t:'tee-shirt'},{v:'pull',t:'pull'},{v:'robe',t:'robe'},{v:'sweat',t:'sweat à capuche'}]},
+    {key:'topColor', label:'Couleur', type:'swatch', options:sw(COLORS)}
+  ]},
+  {icon:'👓', label:'Accessoires', groups:[
+    {key:'glasses', label:'Lunettes', type:'thumb', crop:'head', options:[{v:'non',t:'non'},{v:'oui',t:'oui'}]},
+    {key:'earrings', label:"Boucles d'oreilles", type:'thumb', crop:'head', options:[{v:'non',t:'non'},{v:'une',t:'une seule'},{v:'oui',t:'deux'}]},
+    {key:'headband', label:'Serre-tête', type:'thumb', crop:'headwide', options:[{v:'non',t:'non'},{v:'rose',t:'rose'},{v:'rouge',t:'rouge'},{v:'bleu',t:'bleu'},{v:'jaune',t:'jaune'},{v:'blanc',t:'blanc'},{v:'noir',t:'noir'}]}
+  ]},
+  {icon:'✋', label:'Ma main', groups:[
+    {key:'hand', label:'Dans ma main', type:'thumb', crop:'hand', options:[
+      {v:'livre',t:'un livre'},{v:'crayon',t:'un crayon'},{v:'ballon',t:'un ballon'},{v:'chat',t:'un chat'},{v:'baguette',t:'une baguette magique'},{v:'rien',t:'rien'}]}
+  ]},
+  {icon:'🐾', label:'Animal', groups:[
+    {key:'pet', label:'Mon animal', type:'thumb', crop:'pet', options:[
+      {v:'chien',t:'un chien'},{v:'chat',t:'un chat'},{v:'lapin',t:'un lapin'},{v:'poisson',t:'un poisson'},{v:'oiseau',t:'un oiseau'},{v:'aucun',t:'pas d’animal',none:true}]}
+  ]},
+  {icon:'⭐', label:"J'aime", groups:[
+    {key:'hobbies', label:"J'aime", hint:'2 au maximum', type:'multi', max:2, options:[
+      {v:'foot',t:'le football'},{v:'danse',t:'la danse'},{v:'dessin',t:'le dessin'},{v:'lecture',t:'la lecture'},
+      {v:'natation',t:'la natation'},{v:'equitation',t:"l'équitation"},{v:'musique',t:'la musique'},{v:'jeux',t:'les jeux vidéo'}]}
+  ]},
+  {icon:'🪪', label:'Ma carte', groups:[
+    {key:'age', label:'Mon âge', type:'icon', options:[6,7,8,9,10].map(n=>({v:n,t:n+' ans'}))},
+    {key:'brothers', label:'Mes frères', type:'icon', options:[0,1,2,3].map(n=>({v:n,t:String(n)}))},
+    {key:'sisters', label:'Mes sœurs', type:'icon', options:[0,1,2,3].map(n=>({v:n,t:String(n)}))},
+    {key:'favColor', label:'Ma couleur préférée', type:'swatch', options:sw(COLORS)},
+    {key:'subject', label:'Ma matière préférée', type:'icon', options:SUBJECT_OPTS}
+  ]},
+  {icon:'🖼️', label:'Fond', groups:[
+    {key:'bg', label:'Mon fond', type:'thumb', crop:'full', options:[
+      {v:'rose',t:'rose'},{v:'bleu',t:'bleu'},{v:'vert',t:'vert'},{v:'jaune',t:'jaune'},{v:'lilas',t:'lilas'},
+      {v:'arcenciel',t:'arc-en-ciel'},{v:'etoiles',t:'étoiles'},{v:'nuages',t:'nuages'}]}
+  ]}
+];
+
+
+// ---------- Création d'avatar intégrée ----------
+const AV_TABS=AV_TABS_ALL.filter(t=>!["Animal","J'aime","Ma carte"].includes(t.label));
+let avCfg=null, avTab=0;
+function openAvatar(){
+  if(cur<0) return;
+  const it=cards[cur];
+  avCfg=JSON.parse(JSON.stringify({...DEFAULT,...(it.cfg||{}),hobbies:[],pet:'aucun'}));
+  if(!it.cfg) avRandom();
+  avTab=0; renderAv(); $('avView').style.display='block';
+}
+function avRandom(){
+  AV_TABS.forEach(t=>t.groups.forEach(g=>{ if(g.type!=='multi') avCfg[g.key]=g.options[Math.floor(Math.random()*g.options.length)].v; }));
+  if(Math.random()<.7) avCfg.headband='non';
+}
+function renderAv(){
+  $('avPrev').innerHTML=avatarSVG(avCfg);
+  $('avName').textContent=cards[cur]?.name||'';
+  $('avTabs').innerHTML=AV_TABS.map((t,i)=>`<button class="tab ${i===avTab?'active':''}" data-i="${i}"><span class="ico">${t.icon}</span>${t.label}</button>`).join('');
+  $('avGroups').innerHTML=AV_TABS[avTab].groups.map(g=>{
+    let o='';
+    if(g.type==='swatch') o=g.options.map(x=>`<button class="sw ${String(avCfg[g.key])===String(x.v)?'sel':''}" style="background:${x.color}" data-k="${g.key}" data-v="${x.v}"></button>`).join('');
+    else o=g.options.map(x=>{ const c2={...avCfg,[g.key]:x.v}; const inner=x.none?`<div class="none">✕</div>`:avatarSVG(c2,CROPS[g.crop]);
+      return `<button class="th ${String(avCfg[g.key])===String(x.v)?'sel':''}" data-k="${g.key}" data-v="${x.v}" title="${x.t}">${inner}${x.t}</button>`; }).join('');
+    return `<div class="group"><h3>${g.label}</h3><div class="opts">${o}</div></div>`;
+  }).join('');
+}
+$('avTabs').addEventListener('click',e=>{ const b=e.target.closest('.tab'); if(!b) return; avTab=+b.dataset.i; renderAv(); });
+$('avGroups').addEventListener('click',e=>{ const b=e.target.closest('[data-k]'); if(!b) return; let v=b.dataset.v; if(b.dataset.k==='skin') v=+v; avCfg[b.dataset.k]=v; renderAv(); });
+$('avRand').onclick=()=>{ avRandom(); renderAv(); };
+$('avCancel').onclick=()=>{ $('avView').style.display='none'; };
+$('avOk').onclick=()=>{ const it=cards[cur]; it.cfg=avCfg; it.photo=null; save(); $('avView').style.display='none'; renderAll(); };
+
+// ---------- Dossier d'images ----------
+let GALLERY=[], galCb=null;
+const ALLKEYS=()=>{ const a=[]; QUESTIONS.forEach(Q=>Q.opts.forEach(o=>a.push(Q.key+':'+o.v))); return a; };
+const normName=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function matchKey(fname){ const base=normName(fname.replace(/\.[^.]+$/,'')).replace(/[-_ ]/g,':'); return ALLKEYS().find(k=>normName(k)===base); }
+function pickFromFolder(cb){
+  galCb=cb;
+  if(!GALLERY.length){ toast('Choisissez le dossier d’images.'); $('dirIn').click(); return; }
+  renderGallery(); $('galView').style.display='block';
+}
+function renderGallery(){
+  $('galGrid').innerHTML=GALLERY.map((g,i)=>`<button class="gi" data-g="${i}"><img src="${g.url}" alt="">${escapeHtml(g.name)}</button>`).join('');
+}
+$('galGrid').addEventListener('click',e=>{ const b=e.target.closest('[data-g]'); if(!b) return; const g=GALLERY[+b.dataset.g]; $('galView').style.display='none'; if(galCb) galCb(g.url); galCb=null; });
+$('galClose').onclick=()=>{ $('galView').style.display='none'; galCb=null; };
+$('galDir').onclick=()=>$('dirIn').click();
+$('bDir').onclick=()=>$('dirIn').click();
+$('dirIn').onchange=async e=>{
+  const files=[...e.target.files].filter(f=>/^image\//.test(f.type)||/\.(png|jpe?g|gif|webp|svg)$/i.test(f.name))
+    .sort((a,b)=>a.name.localeCompare(b.name,'fr'));
+  e.target.value='';
+  if(!files.length){ toast('Aucune image dans ce dossier.'); return; }
+  GALLERY=[]; let auto=0, portraits=0;
+  for(let i=0;i<files.length;i++){
+    const f=files[i];
+    try{ GALLERY.push({name:f.name, url:await readImage(f,500,'image/png')}); }catch(err){}
+  }
+  // Rangement automatique d'après le nom du fichier
+  for(const g of GALLERY){
+    const k=matchKey(g.name);
+    if(k){ CUSTOM[k]=g.url; auto++; continue; }
+    const base=normName(g.name.replace(/\.[^.]+$/,''));
+    const c=cards.find(c=>c.name && normName(c.name)===base && !c.photo && !c.cfg);
+    if(c){ c.photo=g.url; portraits++; }
+  }
+  saveCustom(); save(); renderAll();
+  if($('imgView').style.display==='block') renderImages();
+  if(galCb){ renderGallery(); $('galView').style.display='block'; }
+  toast(`${GALLERY.length} image(s) dans le dossier`+(auto?` — ${auto} placée(s) d’après leur nom`:'')+(portraits?` — ${portraits} portrait(s)`:''));
+};
+// Sur GitHub : lecture automatique du dossier images/ placé à côté de la page
+function tryImg(src){
+  return new Promise(res=>{ const im=new Image(); im.onload=()=>{ try{ const k=Math.min(1,500/Math.max(im.width,im.height)); const cv=document.createElement('canvas');
+      cv.width=Math.max(1,Math.round(im.width*k)); cv.height=Math.max(1,Math.round(im.height*k)); cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height); res(cv.toDataURL('image/png')); }catch(e){ res(null); } };
+    im.onerror=()=>res(null); im.src=src; });
+}
+async function loadImagesFolder(){
+  if(!/^https?:$/.test(location.protocol)) return;
+  let n=0;
+  for(const k of ALLKEYS()){
+    const stem=k.replace(':','-');
+    for(const ext of ['png','jpg','jpeg','webp','svg']){ const url=await tryImg(`images/${stem}.${ext}`); if(url){ FOLDER[k]=url; n++; break; } }
+  }
+  if(n){ renderAll(); toast(n+' image(s) chargée(s) depuis le dossier images/'); }
+}
+
+
+// ---------- Bingo (mêmes images que les cartes) ----------
+const BINGO_CATS=[
+  {key:'age',      cat:'age',      label:'Âge',              opts:()=>[6,7,8,9,10]},
+  {key:'brothers', cat:'siblings', label:'Frères',           opts:()=>[1,2,3]},
+  {key:'sisters',  cat:'siblings', label:'Sœurs',            opts:()=>[1,2,3]},
+  {key:'favColor', cat:'color',    label:'Couleur préférée', opts:()=>Object.keys(COLORS)},
+  {key:'pet',      cat:'pet',      label:'Animal',           opts:()=>['chien','chat','lapin','poisson','oiseau']},
+  {key:'hobbies',  cat:'hobby',    label:'Loisirs',          opts:()=>HOBBY_OPTS.map(o=>o.v)},
+  {key:'subject',  cat:'subject',  label:'Matière préférée', opts:()=>SUBJECT_OPTS.map(o=>o.v)}
+];
+let bingoSet=[], bingoPool=[];
+const shuffle=a=>{ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+function bingoOpts(){
+  return { n:+$('bgSize').value, count:Math.max(1,Math.min(60,+$('bgCount').value||1)), onlyClass:$('bgClass').checked,
+    free:$('bgFree').checked, nameLine:$('bgName').checked, per:+$('bgPer').value, caller:$('bgCaller').checked,
+    cats:BINGO_CATS.filter(c=>$('bgc_'+c.key).checked).map(c=>c.key) };
+}
+function buildPool(o){
+  const pool=[];
+  for(const c of BINGO_CATS){
+    if(!o.cats.includes(c.key)) continue;
+    if(bw && c.key==='favColor') continue;   // en noir et blanc, les couleurs ne se distinguent pas
+    let vals=c.opts();
+    if(o.onlyClass){
+      const present=new Set();
+      cards.forEach(cd=>{
+        if(c.key==='hobbies') (cd.hobbies||[]).forEach(h=>present.add(h));
+        else if(cd[c.key]!=null) present.add(String(cd[c.key]));
+      });
+      vals=vals.filter(v=>present.has(String(v)));
+    }
+    vals.forEach(v=>pool.push({key:c.key,cat:c.cat,v}));
+  }
+  return pool;
+}
+function generateBingo(){
+  const o=bingoOpts(); bingoPool=buildPool(o);
+  const need=o.n*o.n-((o.free&&o.n%2)?1:0);
+  if(bingoPool.length<need){ bingoSet=[]; $('bgInfo').textContent=`Il faut au moins ${need} images différentes : il y en a ${bingoPool.length}. Cochez plus de questions, ou prenez une grille plus petite.`; renderBingoPreview(); return; }
+  bingoSet=[]; const seen=new Set();
+  for(let i=0;i<o.count;i++){
+    let pick, sig, tries=0;
+    do{ pick=shuffle(bingoPool).slice(0,need); sig=pick.map(p=>p.key+p.v).sort().join('|'); tries++; } while(seen.has(sig)&&tries<50);
+    seen.add(sig); bingoSet.push(pick);
+  }
+  $('bgInfo').textContent=`${bingoSet.length} cartes différentes, ${need} images par carte, tirées parmi ${bingoPool.length}.`+(bw&&o.cats.includes('favColor')?' En noir et blanc, les couleurs sont retirées du bingo.':'');
+  renderBingoPreview();
+}
+function bingoSVG(pick,num,o,bw){
+  const W=794,H=1123, n=o.n, gap=12, gx=40, gy=176, gw=714, gh=880;
+  const cw=(gw-gap*(n-1))/n, ch=(gh-gap*(n-1))/n;
+  const letters=['B','I','N','G','O'], lc=['#E74C3C','#F39237','#3DAA5C','#3B7DD8','#9B6BD3'];
+  let s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${bw?`<defs>${BW_DEFS('bgbw')}</defs><g filter="url(#bgbw)">`:'<g>'}
+    <rect x="4" y="4" width="${W-8}" height="${H-8}" rx="30" fill="#fff" stroke="#3B2A2A" stroke-width="4"/>`;
+  letters.forEach((L,i)=>{ const x=W/2+(i-2)*118; s+=`<circle cx="${x}" cy="96" r="50" fill="${bw?'#fff':lc[i]}" stroke="#3B2A2A" stroke-width="4"/><text x="${x}" y="122" text-anchor="middle" font-family='${FONT}' font-weight="900" font-size="72" fill="${bw?'#3B2A2A':'#fff'}">${L}</text>`; });
+  let k=0; const mid=(n%2&&o.free)?Math.floor(n*n/2):-1;
+  for(let r=0;r<n;r++) for(let c=0;c<n;c++){
+    const idx=r*n+c, x=gx+c*(cw+gap), y=gy+r*(ch+gap);
+    s+=`<rect x="${x}" y="${y}" width="${cw}" height="${ch}" rx="18" fill="#fff" stroke="#3B2A2A" stroke-width="3"/>`;
+    const room=o.nameLine?ch-46:ch, sc=Math.min(cw,room)*0.62/100, cy=y+room/2+(o.nameLine?4:0);
+    if(idx===mid){ s+=`<path d="${starPath(x+cw/2,y+ch/2,Math.min(cw,ch)*.32,Math.min(cw,ch)*.14)}" fill="${bw?'#fff':'#FFD84A'}" stroke="#3B2A2A" stroke-width="3"/>`; continue; }
+    const p=pick[k++];
+    if(n<=4) s+=`<circle cx="${x+26}" cy="${y+26}" r="18" fill="#F1ECF2" stroke="#444" stroke-width="1.2"/><g transform="translate(${x+26},${y+26}) scale(.78)">${CAT[p.cat]}</g>`;
+    s+=`<g transform="translate(${x+cw/2},${cy}) scale(${sc})">${pic(p.key,p.v,bw)}</g>`;
+    if(o.nameLine) s+=`<path d="M${x+16},${y+ch-20} L${x+cw-16},${y+ch-20}" stroke="#9A8A98" stroke-width="2" stroke-dasharray="6 5"/>`;
+  }
+  s+=`<text x="${W-34}" y="${H-24}" text-anchor="end" font-family='${FONT}' font-weight="700" font-size="20" fill="#9A8A98">${num}</text></g></svg>`;
+  return s;
+}
+function callerSheets(pool,bw){
+  const per=20, sheets=[];
+  for(let p=0;p<pool.length;p+=per){
+    const W=794,H=1123, cols=4, cw=170, ch=200, gx=(W-cols*cw-3*16)/2, gy=40;
+    let s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="#fff"/>`;
+    pool.slice(p,p+per).forEach((it,i)=>{ const x=gx+(i%cols)*(cw+16), y=gy+Math.floor(i/cols)*(ch+14);
+      s+=`<rect x="${x}" y="${y}" width="${cw}" height="${ch}" rx="16" fill="#fff" stroke="#3B2A2A" stroke-width="2.5" stroke-dasharray="8 5"/>
+        <circle cx="${x+22}" cy="${y+22}" r="15" fill="#F1ECF2" stroke="#444" stroke-width="1"/><g transform="translate(${x+22},${y+22}) scale(.65)">${CAT[it.cat]}</g>
+        <g transform="translate(${x+cw/2},${y+ch/2+6}) scale(1.25)">${pic(it.key,it.v,bw)}</g>`; });
+    sheets.push(s+'</svg>');
+  }
+  return sheets;
+}
+function renderBingoPreview(){
+  const o=bingoOpts();
+  $('bgPrev').innerHTML = bingoSet.length ? bingoSet.slice(0,4).map((p,i)=>`<div class="bgpage">${bingoSVG(p,i+1,o,bw)}</div>`).join('') : '';
+}
+$('bBingo').onclick=()=>{ if(!$('bgCount').dataset.touched) $('bgCount').value=cards.length||22; $('bingoView').style.display='block'; generateBingo(); };
+$('bgClose').onclick=()=>{ $('bingoView').style.display='none'; };
+$('bgNew').onclick=generateBingo;
+$('bgCount').oninput=()=>{ $('bgCount').dataset.touched='1'; };
+['bgSize','bgCount','bgClass','bgFree','bgName'].concat(BINGO_CATS.map(c=>'bgc_'+c.key)).forEach(id=>$(id).addEventListener('change',generateBingo));
+$('bgPdf').onclick=async()=>{
+  if(!bingoSet.length){ toast('Aucune carte de bingo.'); return; }
+  const o=bingoOpts(), btn=$('bgPdf'); btn.disabled=true; const pages=[];
+  try{
+    const svgs=bingoSet.map((p,i)=>bingoSVG(p,i+1,o,bw));
+    if(o.per===1){
+      for(let i=0;i<svgs.length;i++){ btn.textContent=`⏳ ${i+1}/${svgs.length}`;
+        const cv=document.createElement('canvas'); cv.width=2067; cv.height=2923; const ctx=cv.getContext('2d'); ctx.fillStyle='#fff'; ctx.fillRect(0,0,cv.width,cv.height);
+        const im=await svgToImage(svgs[i]); const m=67, w=cv.width-2*m, h=w*1123/794; ctx.drawImage(im,m,(cv.height-h)/2,w,h);
+        pages.push({w:cv.width,h:cv.height,bytes:dataURLtoBytes(cv.toDataURL('image/jpeg',.92)),pw:595,ph:842}); }
+    }else{
+      for(let i=0;i<svgs.length;i+=2){ btn.textContent=`⏳ ${Math.min(i+2,svgs.length)}/${svgs.length}`;
+        const cv=document.createElement('canvas'); cv.width=2923; cv.height=2067; const ctx=cv.getContext('2d'); ctx.fillStyle='#fff'; ctx.fillRect(0,0,cv.width,cv.height);
+        const h=cv.height-100, w=h*794/1123, g=(cv.width-2*w)/3;
+        for(let k=0;k<2&&i+k<svgs.length;k++){ const im=await svgToImage(svgs[i+k]); ctx.drawImage(im,g+k*(w+g),50,w,h); }
+        pages.push({w:cv.width,h:cv.height,bytes:dataURLtoBytes(cv.toDataURL('image/jpeg',.92)),pw:842,ph:595}); }
+    }
+    if(o.caller){
+      for(const sv of callerSheets(bingoPool,bw)){
+        const cv=document.createElement('canvas'); cv.width=2067; cv.height=2923; const ctx=cv.getContext('2d'); ctx.fillStyle='#fff'; ctx.fillRect(0,0,cv.width,cv.height);
+        const im=await svgToImage(sv); ctx.drawImage(im,0,0,cv.width,cv.height);
+        pages.push({w:cv.width,h:cv.height,bytes:dataURLtoBytes(cv.toDataURL('image/jpeg',.92)),pw:595,ph:842}); }
+    }
+    downloadBlob(buildPDF(pages),`bingo_${o.n}x${o.n}_${bingoSet.length}cartes.pdf`);
+  }catch(err){ console.error(err); toast('Le PDF n’a pas pu être créé.'); }
+  btn.disabled=false; btn.textContent='📄 PDF du bingo';
+};
+// Tirage au TNI
+let callOrder=[], callIdx=-1;
+function drawCall(){
+  const it=callOrder[callIdx];
+  $('callBig').innerHTML = it ? `<svg viewBox="-60 -60 120 120"><circle cx="-44" cy="-44" r="13" fill="#F1ECF2" stroke="#444" stroke-width="1"/><g transform="translate(-44,-44) scale(.6)">${CAT[it.cat]}</g>${pic(it.key,it.v,false)}</svg>` : '<div class="callEnd">🎉</div>';
+  $('callCount').textContent = `${Math.max(0,callIdx+1)} / ${callOrder.length}`;
+  $('callHist').innerHTML = callOrder.slice(0,Math.max(0,callIdx)).reverse().map(h=>`<svg viewBox="-55 -55 110 110">${pic(h.key,h.v,false)}</svg>`).join('');
+}
+$('bgCall').onclick=()=>{ if(!bingoPool.length){ toast('Aucune image à tirer.'); return; } callOrder=shuffle(bingoPool); callIdx=0; drawCall(); $('callView').style.display='flex'; };
+$('callNext').onclick=()=>{ if(callIdx<callOrder.length) callIdx++; drawCall(); };
+$('callReset').onclick=()=>{ callOrder=shuffle(bingoPool); callIdx=0; drawCall(); };
+$('callClose').onclick=()=>{ $('callView').style.display='none'; };
+document.addEventListener('keydown',e=>{ if($('callView').style.display!=='flex') return; if(e.key===' '||e.key==='ArrowRight'){ e.preventDefault(); $('callNext').click(); } if(e.key==='Escape') $('callClose').click(); });
+
+// ---------- Démarrage : lecture des cartes et des images (IndexedDB) ----------
+(async()=>{
+  cards=await KV.get(KEY,[]); CUSTOM=await KV.get(IMG_KEY,{}); CUSTOM_IMG=CUSTOM;
+  if(cards.length) cur=0;
+  renderAll(); loadImagesFolder();
+})();
+</script>
+<script data-goatcounter="https://euryale.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>

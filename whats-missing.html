@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What's missing? – Mon avatar kawaï</title>
+<style>
+:root{--bg:#FFF8F1;--ink:#3B2F3A;--soft:#7A6A78;--line:#F0DCE4;--accent:#E8638C;--accent2:#7C6CD8;--blue:#2e4a7a}
+*{box-sizing:border-box} html,body{margin:0}
+body{font-family:"Nunito","Trebuchet MS","Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 18px;background:#fff;border-bottom:3px solid var(--line)}
+header h1{margin:0;font-size:1.5rem;color:var(--blue)}
+.btn{border:none;border-radius:14px;padding:10px 14px;font-size:1rem;font-weight:800;background:#F4EEF6;color:var(--ink);text-decoration:none;cursor:pointer;font-family:inherit}
+main{padding:18px;max-width:1300px;margin:0 auto}
+h2{font-size:1.15rem;color:var(--soft);margin:18px 4px 10px}
+.decks{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+.deck{background:#fff;border:none;border-radius:22px;box-shadow:0 4px 0 var(--line);padding:12px;cursor:pointer;display:flex;flex-direction:column;gap:8px;align-items:stretch;font-family:inherit;text-decoration:none;color:var(--ink)}
+.deck:hover{transform:translateY(-2px);box-shadow:0 6px 0 var(--line)}
+.mosaic{display:grid;grid-template-columns:1fr 1fr;gap:6px;aspect-ratio:1;background:#F7F3F8;border-radius:16px;padding:8px}
+.mosaic{grid-auto-rows:1fr}
+.mosaic img{width:100%;height:100%;aspect-ratio:1;object-fit:contain;background:#fff;border-radius:10px;min-height:0}
+.deck .t{font-weight:900;font-size:1.1rem;text-align:center}
+.deck .n{font-size:.85rem;color:var(--soft);text-align:center}
+.mine .mosaic{display:flex;align-items:center;justify-content:center;font-size:4rem}
+.hint{color:var(--soft);font-size:.9rem;margin:6px 4px}
+#game{position:fixed;inset:0;z-index:50;background:#fff;display:none}
+#game iframe{width:100%;height:100%;border:0}
+.deck{position:relative}
+.del{position:absolute;top:8px;right:8px;background:#fff;border-radius:999px;width:34px;height:34px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.15);font-size:1rem}
+body:not(.prof) .prof-only{display:none}
+#closeGame{position:fixed;left:12px;bottom:12px;z-index:51;display:none;border:none;border-radius:999px;width:54px;height:54px;font-size:1.4rem;background:#2e4a7a;color:#fff;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+</style>
+</head>
+<body>
+<header>
+  <a class="btn" id="homeLink" href="eleve.html">🏠</a>
+  <h1>🙈 What's missing?</h1>
+</header>
+<main>
+  <div class="decks" id="decks"></div>
+  <div id="mineBox" hidden>
+    <h2 style="display:flex;align-items:center;gap:12px">Mes jeux <button class="btn prof-only" id="bImport" style="font-size:.95rem">📥 Importer un jeu</button></h2>
+    <input type="file" id="importIn" accept=".html,.htm,text/html" multiple hidden>
+    <div class="decks" id="mine"></div>
+  </div>
+  <p class="hint prof-only" id="profHint" hidden>Les jeux de cette page utilisent les mêmes images que les cartes d'identité, y compris vos images personnelles (🖼️ Mes images du générateur de cartes, ou dossier <code>images/</code>). Les jeux créés avec le générateur What's missing? s'ajoutent sous « Mes jeux » : 📥 Importer un jeu les garde sur cet ordinateur ; pour tous les ordinateurs (GitHub), déposez-les dans le dossier <code>whats-missing/</code> et ajoutez une ligne dans <code>whats-missing/jeux.json</code>.</p>
+</main>
+<div id="game"><iframe id="frame" title="Jeu" allow="fullscreen; autoplay"></iframe></div>
+<button id="closeGame" title="Fermer le jeu">✖</button>
+
+<script src="commun/images-suite.js"></script>
+<script src="commun/avatar-svg.js"></script>
+<script src="commun/stockage.js"></script>
+<script src="commun/langues.js"></script>
+<script src="commun/suite.js"></script>
+<script src="commun/meteo.js"></script>
+<script src="commun/wm-template.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+if(MODE_SUITE==='prof'){ $('homeLink').href='prof.html'; $('profHint').hidden=false; document.body.classList.add('prof'); }
+
+
+// ---------- Les jeux de cartes (une catégorie par jeu) ----------
+const AV_BASE={...DEFAULT,skin:1,hairColor:'bruns',hairLen:'courts',top:'tshirt',topColor:'bleu',bg:'blanc'};
+const avPic=(c,crop)=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(avatarSVG({...AV_BASE,...c,hobbies:[],pet:'aucun'},crop));
+const P=(key,v)=>svgData(pic(key,v,false));
+const CROP={head:'92 52 216 216',body:'100 232 200 186',hand:'232 216 118 128'};
+function decks(){
+  // Mots et phrases dans la langue choisie (commun/langues.js)
+  const c=(cat,k,src)=>({label:LANG.V[cat+':'+k].w, src, say:LANG.V[cat+':'+k].m});
+  return [
+    {titre:'Mon âge', icone:'🎂', cards:CLES.age.map(a=>c('age',a,P('age',a)))},
+    {titre:'Ma famille', icone:'👨‍👩‍👧', cards:[...[1,2,3].map(k=>c('brothers',k,P('brothers',k))),...[1,2,3].map(k=>c('sisters',k,P('sisters',k)))]},
+    {titre:'Les couleurs', icone:'🎨', cards:Object.keys(COLORS).map(k=>c('favColor',k,P('favColor',k)))},
+    {titre:'Les animaux', icone:'🐾', cards:PET_KEYS.map(k=>c('pet',k,P('pet',k)))},
+    {titre:'Les loisirs', icone:'⚽', cards:HOBBY_KEYS.map(k=>c('hobbies',k,P('hobbies',k)))},
+    {titre:'Les matières', icone:'🎒', cards:SUBJECT_KEYS.map(k=>c('subject',k,P('subject',k)))},
+    {titre:'Les vêtements', icone:'👕', cards:CLES.top.map(k=>c('top',k,avPic({top:k,topColor:'vert'},CROP.body)))},
+    {titre:'Dans ma main', icone:'✋', cards:CLES.hand.map(k=>c('hand',k,avPic({hand:k},CROP.hand)))},
+    {titre:'Mon visage', icone:'🙂', cards:CLES.face.map(k=>c('face',k,avPic({face:k},CROP.head)))},
+    {titre:'Les cheveux', icone:'💇', cards:CLES.hair.map(k=>c('hair',k,avPic({hairColor:k,hairLen:'longs'},CROP.head)))},
+    {titre:'Les yeux', icone:'👀', cards:CLES.eyes.map(k=>c('eyes',k,avPic({eyes:k},CROP.head)))},
+    {titre:'La météo', icone:'🌦️', cards:WEATHER_KEYS.map(k=>c('weather',k,svgData(WEATHER[k])))}
+  ];
+}
+let DECKS=[];
+function tile(d,i){
+  const four=d.cards.slice(0,4).map(c=>`<img src="${c.src}" alt="">`).join('');
+  return `<button class="deck" data-i="${i}"><div class="mosaic">${four}</div><div class="t">${d.icone} ${d.titre}</div><div class="n">${d.cards.length} cartes</div></button>`;
+}
+function render(){ DECKS=decks(); $('decks').innerHTML=DECKS.map(tile).join(''); }
+
+// ---------- Lancer un jeu : même moteur que les jeux du générateur ----------
+function buildGame(d){
+  const data={title:d.titre,lang:LANGUE_CODE,phrases:{close:LANG.ph.close,open:LANG.ph.open,ask:LANG.ph.ask},settings:{pick:'random',nHide:1,shuffle:false,gap:true,showWords:false,secs:3,audio:true},cards:d.cards.map(c=>({label:c.label,src:c.src,say:c.say,audio:''}))};
+  const json=JSON.stringify(data).replace(/</g,'\\u003c');
+  const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  return TEMPLATE.replace('__WM_TITLE__',()=>esc(d.titre)).replace('__WM_DATA__',()=>json).replace('<!--__WM_GC__-->',()=>'');
+}
+function play(d){ $('frame').srcdoc=buildGame(d); $('game').style.display='block'; $('closeGame').style.display='block'; }
+$('decks').addEventListener('click',e=>{ const b=e.target.closest('.deck'); if(b) play(DECKS[+b.dataset.i]); });
+$('closeGame').onclick=()=>{ $('game').style.display='none'; $('closeGame').style.display='none'; $('frame').srcdoc=''; };
+
+// ---------- Mes jeux ----------
+// 1) fichiers du générateur listés dans whats-missing/jeux.json (version GitHub / dossier) ;
+// 2) jeux importés depuis l'ordinateur (📥), gardés par le navigateur de cet ordinateur.
+let MINE=[];
+const wmData=html=>{ const m=html.match(/<script type="application\/json" id="wm-data">([\s\S]*?)<\/script>/); if(!m) return null; try{ return JSON.parse(m[1]); }catch(e){ return null; } };
+function mosaicOf(j,i){
+  const d=wmData(j.html||''); if(!d) return;
+  const cards=d.cards||[], lg=d.lang||'en';
+  $('nb'+i).textContent=cards.length+' cartes'+(j.importe?' · importé':'')+(lg!==LANGUE_CODE?' · '+(LANGUES[lg]?LANGUES[lg].nom:lg):'');
+  const srcs=cards.filter(c=>c.src).slice(0,4).map(c=>/^(data:|https?:)/.test(c.src)?c.src:'whats-missing/images/'+c.src);
+  if(!srcs.length) return;
+  const mo=$('mos'+i), icon=mo.innerHTML; mo.style.display='grid'; mo.innerHTML=srcs.map(u=>`<img src="${u}" alt="">`).join('');
+  let bad=0; mo.querySelectorAll('img').forEach(im=>im.onerror=()=>{ im.remove(); if(++bad===srcs.length){ mo.style.display=''; mo.innerHTML=icon; } });
+}
+function renderMine(){
+  $('mineBox').hidden=!MINE.length&&MODE_SUITE!=='prof';
+  $('mine').innerHTML=MINE.map((j,i)=>`<a class="deck mine" data-m="${i}" ${j.importe?'href="#"':`href="whats-missing/${encodeURI(j.fichier)}"`}>`+
+    `<div class="mosaic" id="mos${i}">${escapeHtml(j.icone||'🙈')}</div><div class="t">${escapeHtml(j.icone||'')} ${escapeHtml(j.titre||j.fichier||'')}</div><div class="n" id="nb${i}"></div>`+
+    (j.importe&&MODE_SUITE==='prof'?`<span class="del" data-del="${j.id}" title="Retirer ce jeu de cet ordinateur">🗑️</span>`:'')+`</a>`).join('');
+  MINE.forEach((j,i)=>{ if(j.html) mosaicOf(j,i); });
+}
+async function loadMine(){
+  let list=[];
+  try{ const r=await fetch('whats-missing/jeux.json',{cache:'no-store'}); if(r.ok) list=(await r.json()).filter(j=>j&&j.fichier); }catch(e){}
+  const imp=(await KV.get('wm_importes',[])).map(j=>({...j,importe:true}));
+  MINE=[...list,...imp];
+  renderMine();
+  list.forEach(async(j,i)=>{ try{ j.html=await (await fetch('whats-missing/'+encodeURI(j.fichier))).text(); mosaicOf(j,i); }catch(e){} });
+}
+$('mine').addEventListener('click',async e=>{
+  const del=e.target.closest('[data-del]');
+  if(del){ e.preventDefault(); e.stopPropagation();
+    const j=MINE.find(x=>x.id===del.dataset.del); if(!j||!confirm(`Retirer « ${j.titre} » de cet ordinateur ?`)) return;
+    await KV.set('wm_importes',(await KV.get('wm_importes',[])).filter(x=>x.id!==j.id)); loadMine(); return; }
+  const a=e.target.closest('[data-m]'); if(!a) return;
+  const j=MINE[+a.dataset.m]; if(!j||!j.html){ if(j&&j.importe) e.preventDefault(); return; }   // fichier non lisible : le lien ouvre le jeu normalement
+  e.preventDefault();
+  // <base> pour que les dossiers images/ et audio/ d'un jeu du dossier soient cherchés dans whats-missing/
+  $('frame').srcdoc=j.importe?j.html:j.html.replace(/<head>/i,'<head><base href="'+new URL('whats-missing/',location.href).href+'">');
+  $('game').style.display='block'; $('closeGame').style.display='block';
+});
+// 📥 Importer des jeux créés avec le générateur (fichiers .html)
+$('bImport').onclick=()=>$('importIn').click();
+$('importIn').onchange=async e=>{
+  const files=[...e.target.files]; e.target.value='';
+  const imp=await KV.get('wm_importes',[]); const ok=[], bad=[], partial=[];
+  for(const f of files){
+    const html=await f.text(), d=wmData(html);
+    if(!d||!Array.isArray(d.cards)){ bad.push(f.name); continue; }
+    const cards=d.cards;
+    if(cards.some(c=>c.src&&!/^(data:|https?:)/.test(c.src))) partial.push(f.name);
+    const titre=(d.title||f.name.replace(/\.html?$/i,'').replace(/^whats-missing-/i,'')).trim();
+    const old=imp.findIndex(x=>x.titre===titre);
+    const item={id:'imp'+Date.now().toString(36)+Math.random().toString(36).slice(2,6), titre, icone:'🙈', html};
+    if(old>=0) imp[old]={...item,id:imp[old].id}; else imp.push(item);
+    ok.push(titre);
+  }
+  if(!(await KV.set('wm_importes',imp))){ alert('Ces jeux n’ont pas pu être gardés sur cet ordinateur (place insuffisante).'); return; }
+  await loadMine();
+  let msg=ok.length?`${ok.length} jeu(x) importé(s) : ${ok.join(', ')}.`:'';
+  if(partial.length) msg+=`\n\nAttention, les images de ${partial.join(', ')} ne sont pas dans le fichier : dans le générateur, choisissez « images intégrées » puis enregistrez à nouveau.`;
+  if(bad.length) msg+=`\n\nCe ne sont pas des jeux du générateur What's missing? : ${bad.join(', ')}.`;
+  if(msg) alert(msg.trim());
+};
+
+(async()=>{ await chargerSuite(); render(); const n=await loadImagesFolder(ALL_ANSWER_KEYS); if(n) render(); loadMine(); })();
+</script>
+<script data-goatcounter="https://euryale.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>

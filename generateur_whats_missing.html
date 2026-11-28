@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Générateur – What's missing?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap">
+<style>
+/* Générateur : une colonne de sections (ouvrir, jeu, cartes, télécharger), comme le générateur de Maître des mots. */
+:root {
+  --bg: #eef3f7; --paper: #ffffff; --ink: #1d2b45; --muted: #5d6a80; --line: #c9d4e0;
+  --accent: #ffc53d; --accent-ink: #3a2a00; --hide: #2e4a7a; --found: #2f9e6b; --danger: #c2413a;
+  --display: "Fredoka", "Trebuchet MS", system-ui, sans-serif;
+  --body: "Nunito", "Segoe UI", system-ui, sans-serif;
+  color-scheme: light;
+}
+[hidden] { display: none !important; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 16px; line-height: 1.45; }
+main { max-width: 980px; margin: 0 auto; padding: 24px max(16px, env(safe-area-inset-right, 0px)) 60px max(16px, env(safe-area-inset-left, 0px)); display: flex; flex-direction: column; gap: 16px; }
+h1 { font-family: var(--display); font-weight: 700; font-size: 2rem; margin: 0; text-wrap: balance; }
+h1 span { background: var(--accent); color: var(--accent-ink); padding: 0 .3em; border-radius: .25em; }
+.intro { margin: 0; color: var(--muted); max-width: 65ch; }
+section { background: var(--paper); border: 2px solid var(--line); border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+h2 { font-family: var(--display); font-weight: 600; font-size: 1.25rem; margin: 0; display: flex; align-items: baseline; gap: 10px; }
+h2 small { font-family: var(--body); font-weight: 600; font-size: .95rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.note { color: var(--muted); font-size: .92rem; margin: 0; max-width: 70ch; }
+label.field { display: flex; flex-direction: column; gap: 4px; font-weight: 700; }
+input[type=text], select { font: inherit; border: 2px solid var(--line); border-radius: 8px; padding: .4em .6em; background: var(--paper); color: var(--ink); min-width: 0; }
+input[type=text]:focus-visible, select:focus-visible, .btn:focus-visible, .pick:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.settings { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.settings label { display: flex; flex-direction: column; gap: 4px; font-weight: 700; }
+.settings label.check { flex-direction: row; align-items: center; gap: 8px; }
+.settings input[type=checkbox] { width: 20px; height: 20px; }
+.btn { font: inherit; font-weight: 700; border: 2px solid var(--line); background: var(--paper); color: var(--ink); border-radius: 10px; padding: .5em .9em; cursor: pointer; }
+.btn:hover { border-color: var(--ink); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.btn.blue { background: var(--hide); color: #fff; border-color: var(--hide); }
+.btn.small { padding: .2em .55em; font-size: .9rem; border-radius: 8px; }
+.btn.danger { color: var(--danger); }
+.btn:disabled { opacity: .45; cursor: default; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.drop { border: 3px dashed var(--line); border-radius: 14px; padding: 20px; text-align: center; color: var(--muted); cursor: pointer; }
+.drop.over { border-color: var(--accent); background: #fff7e0; }
+.drop strong { color: var(--ink); }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
+.c { border: 2px solid var(--line); border-radius: 12px; padding: 8px; background: var(--bg); display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.c .num { font-size: .8rem; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+.pick { aspect-ratio: 1; width: 100%; border: 2px dashed var(--line); border-radius: 8px; background: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; overflow: hidden; padding: 0; font: inherit; color: var(--muted); font-weight: 700; text-align: center; }
+.pick img { width: 100%; height: 100%; object-fit: contain; }
+.pick.has { border-style: solid; }
+.c input[type=text] { width: 100%; font-weight: 700; padding: .3em .45em; }
+.c .acts { display: flex; flex-wrap: wrap; gap: 4px; justify-content: space-between; }
+.mode { display: flex; flex-direction: column; gap: 6px; border: 2px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+.mode legend { font-weight: 700; padding: 0 4px; }
+.mode label { display: flex; gap: 8px; align-items: flex-start; cursor: pointer; }
+.mode input { margin-top: .3em; width: 18px; height: 18px; }
+.fname { display: flex; align-items: center; gap: 0; border: 2px solid var(--line); border-radius: 8px; background: var(--paper); overflow: hidden; }
+.fname span { padding: .3em 0 .3em .45em; color: var(--muted); font-size: .85rem; font-weight: 700; }
+.c .fname input { border: none; padding: .3em .45em .3em 1px; font-size: .85rem; font-weight: 600; min-width: 0; flex: 1; }
+.sayrow { display: flex; flex-direction: column; gap: 4px; }
+h3 { font-family: var(--display); font-weight: 600; font-size: 1.05rem; margin: 6px 0 0; }
+.sounds { display: flex; flex-direction: column; gap: 8px; }
+.snd { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.snd .phrase { font-weight: 700; font-style: italic; flex: 0 1 15em; min-width: 0; }
+.snd .what { font-weight: 700; font-style: italic; min-width: 11em; }
+.snd .fname { flex: 1 1 200px; min-width: 0; }
+.snd .fname input { border: none; padding: .3em .45em .3em 1px; font-size: .85rem; font-weight: 600; min-width: 0; flex: 1; }
+.c .snd { flex-direction: column; align-items: stretch; gap: 4px; }
+.c .snd .fname { flex: none; }
+.c .snd .row2 { display: flex; flex-wrap: wrap; gap: 4px; }
+.c .sayrow input { width: 100%; font-size: .82rem; font-weight: 600; padding: .3em .45em; font-style: italic; }
+.c .sayrow .btn { align-self: flex-start; }
+.pick .miss { padding: 6px; font-size: .8rem; overflow-wrap: anywhere; }
+.need { margin: 0; padding: 10px 12px; background: #fff7e0; border-radius: 10px; font-size: .92rem; }
+.need code { font-weight: 700; }
+.empty { color: var(--muted); text-align: center; padding: 18px; border: 2px dashed var(--line); border-radius: 12px; }
+.status { font-weight: 700; min-height: 1.4em; margin: 0; }
+.status.ok { color: var(--found); } .status.err { color: var(--danger); }
+.confirm { display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: center; color: var(--danger); font-weight: 700; }
+</style>
+</head>
+<body>
+<main>
+  <p style="margin:0"><a href="prof.html" style="font-weight:700;color:var(--hide)">🏠 Espace enseignant</a></p>
+  <h1>Générateur – <span>What's missing?</span></h1>
+  <p class="intro">Crée un jeu « What's missing? » à partir de tes images : un fichier HTML à ouvrir au TNI ou à publier. Images et sons (facultatifs) peuvent aller dans des dossiers <code>images/</code> et <code>audio/</code> à côté du jeu, comme dans Maître des mots, ou être intégrés dans le fichier. Sans son enregistré, le jeu parle avec la meilleure voix anglaise de l'ordinateur.</p>
+
+  <section>
+    <h2>Modifier un jeu déjà créé</h2>
+    <p class="note">Ouvre un fichier <b>whats-missing-….html</b> : ses cartes apparaissent ci-dessous pour en ajouter, modifier ou supprimer. Le fichier téléchargé remplace l'ancien.</p>
+    <div class="row">
+      <label class="btn" for="openIn">Ouvrir un jeu…</label>
+      <input type="file" id="openIn" accept=".html,.htm,text/html" hidden>
+      <button class="btn" id="newBtn" type="button">Nouveau jeu vide</button>
+      <span id="newConfirm"></span>
+    </div>
+    <p class="status" id="openStatus" role="status"></p>
+  </section>
+
+  <section>
+    <h2>Le jeu</h2>
+    <label class="field">Titre du jeu
+      <input type="text" id="title" placeholder="ex. : Pets" autocomplete="off">
+    </label>
+    <div class="settings">
+      <label>Carte à cacher <select id="pick"><option value="random">au hasard</option><option value="click">l'enseignant clique dessus</option></select></label>
+      <label>Cartes cachées au départ <select id="nHide"><option>1</option><option>2</option><option>3</option></select></label>
+      <label class="check"><input type="checkbox" id="shuffle"> Mélanger les cartes</label>
+      <label class="check"><input type="checkbox" id="gap" checked> Laisser une place vide</label>
+      <label>Décompte <select id="secs"><option value="0">aucun</option><option value="3">3 s</option><option value="5">5 s</option></select></label>
+      <label class="check"><input type="checkbox" id="showWords"> Afficher les mots sous les images</label>
+      <label>Langue du jeu <select id="lang"><option value="en">anglais</option><option value="de">allemand</option><option value="es">espagnol</option><option value="it">italien</option><option value="fr">français</option></select></label>
+      <label class="check"><input type="checkbox" id="audio" checked> Lecture à voix haute</label>
+      <label>Accent de la voix <select id="accent"><option value="GB">britannique</option><option value="US">américain</option></select></label>
+      <label>Voix de <select id="gender"><option value="F">femme</option><option value="M">homme</option></select></label>
+    </div>
+    <p class="note">Ce sont les réglages au démarrage ; ils restent modifiables pendant le jeu avec le bouton « Réglages ».</p>
+    <fieldset class="mode">
+      <legend>Où mettre les images et les sons ?</legend>
+      <label><input type="radio" name="imgMode" value="folder" checked> <span><b>Dans des dossiers images/ et audio/</b> à côté du jeu, comme dans Maître des mots. Chaque carte retient seulement le nom du fichier (ex. <code>a-dog.png</code>, <code>a-dog.wav</code>) : pour changer une image ou un son, il suffit de remplacer le fichier dans le dossier.</span></label>
+      <label><input type="radio" name="imgMode" value="embed"> <span><b>Intégrés dans le fichier du jeu</b> : un seul fichier, sans dossier, pratique pour une clé USB (attention, les fichiers wav sont lourds).</span></label>
+    </fieldset>
+    <h3>Phrases dites pendant le jeu</h3>
+    <p class="note">Tu peux modifier chaque phrase (ex. « Who's missing? » pour des personnes, à la place de « What's missing? ») et lui associer un fichier son (wav, mp3…). Sans fichier, le jeu utilise la meilleure voix anglaise de l'ordinateur.</p>
+    <div class="sounds" id="sounds"></div>
+  </section>
+
+  <section>
+    <h2>Cartes <small id="count">0 carte</small></h2>
+    <label class="drop" id="drop" for="filesIn">
+      <strong>Glisse des images ici</strong> ou clique pour les choisir (plusieurs à la fois).<br>
+      <span class="note">Le mot vient du nom du fichier : <b>a-dog.png</b> donne « a dog ». Il se corrige sous chaque carte. Si une image manque dans le dossier, la carte affiche simplement son mot en grand.</span>
+    </label>
+    <input type="file" id="filesIn" accept="image/*" multiple hidden>
+    <div class="row"><button class="btn" id="addBtn" type="button">+ Ajouter une carte</button><span class="note">Une carte sans image affiche son mot en grand. Sous chaque carte : la phrase dite à la révélation (la phrase grisée est proposée d'office, écris-en une autre pour la remplacer), puis un son enregistré facultatif qui remplace la voix.</span></div>
+    <div class="cards" id="cards"></div>
+  </section>
+
+  <section>
+    <h2>Télécharger</h2>
+    <label class="row" style="font-weight:700"><input type="checkbox" id="github" style="width:20px;height:20px"> Version GitHub (ajoute le suivi GoatCounter et « -github » au nom du fichier)</label>
+    <div class="row">
+      <button class="btn blue" id="previewBtn" type="button">Aperçu du jeu</button>
+      <button class="btn primary" id="dlBtn" type="button">Télécharger le fichier HTML</button>
+    </div>
+    <p class="note" id="fname"></p>
+    <p class="need" id="need" hidden></p>
+    <p class="status" id="dlStatus" role="status"></p>
+  </section>
+</main>
+
+<script>
+const TEMPLATE = "<!doctype html>\n<html lang=\"fr\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<title>__WM_TITLE__ \u2013 What's missing?<\/title>\n<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">\n<link rel=\"stylesheet\" href=\"https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap\">\n<style>\n/* Jeu \u00ab What's missing? \u00bb g\u00e9n\u00e9r\u00e9 \u2014 une barre en haut, les cartes prennent tout le reste de l'\u00e9cran (TNI). Th\u00e8me clair unique, pens\u00e9 pour la projection. */\n:root {\n  --bg: #eef3f7; --paper: #ffffff; --ink: #1d2b45; --muted: #5d6a80; --line: #c9d4e0;\n  --accent: #ffc53d; --accent-ink: #3a2a00; --hide: #2e4a7a; --hide-ink: #ffffff; --found: #2f9e6b;\n  --display: \"Fredoka\", \"Trebuchet MS\", system-ui, sans-serif;\n  --body: \"Nunito\", \"Segoe UI\", system-ui, sans-serif;\n  color-scheme: light;\n}\n[hidden] { display: none !important; }\n* { box-sizing: border-box; }\nhtml, body { height: 100%; margin: 0; }\nbody { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 16px; overflow: hidden; }\n.wrap { height: 100%; display: flex; flex-direction: column; gap: 10px; padding: 10px max(16px, env(safe-area-inset-right, 0px)) 10px max(16px, env(safe-area-inset-left, 0px)); }\nheader { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }\nh1 { font-family: var(--display); font-weight: 700; font-size: 1.3rem; margin: 0 6px 0 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 40vw; }\n.gamebtns { display: flex; flex-wrap: wrap; gap: 8px; }\n.tools { display: flex; gap: 6px; margin-left: auto; }\nbutton, select { font: inherit; }\n.btn { border: 2px solid var(--line); background: var(--paper); color: var(--ink); border-radius: 10px; padding: .5em .9em; cursor: pointer; font-weight: 700; }\n.btn:hover { border-color: var(--ink); }\n.btn:focus-visible, select:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }\n.btn.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }\n.btn.big { font-family: var(--display); font-weight: 600; font-size: 1.15rem; padding: .45em .95em; border-radius: 12px; }\n.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }\n.btn.hidecol { background: var(--hide); color: var(--hide-ink); border-color: var(--hide); }\n.btn.found { background: var(--found); color: #fff; border-color: var(--found); }\n.btn:disabled { opacity: .45; cursor: default; }\n#optsPanel { position: absolute; top: calc(100% + 6px); right: 0; z-index: 20; background: var(--paper); border: 2px solid var(--line); border-radius: 14px; padding: 14px 16px; box-shadow: 0 10px 30px rgba(0,0,0,.18); display: flex; flex-direction: column; gap: 12px; font-weight: 700; min-width: min(320px, 90vw); }\n#optsPanel label { display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; }\n#optsPanel select { border: 2px solid var(--line); border-radius: 8px; padding: .25em .4em; background: var(--paper); color: var(--ink); }\n#optsPanel input[type=checkbox] { width: 22px; height: 22px; }\n.stage { position: relative; flex: 1; min-height: 0; background: var(--paper); border: 2px solid var(--line); border-radius: 18px; padding: 10px; display: flex; overflow: hidden; }\n.grid { flex: 1; display: grid; gap: 12px; align-content: center; justify-content: center; }\n.card { background: var(--paper); border: 3px solid var(--line); border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 8px; min-width: 0; min-height: 0; overflow: hidden; }\n.card img { width: 100%; height: 100%; object-fit: contain; min-height: 0; flex: 1; }\n.card .lbl { font-family: var(--display); font-weight: 600; font-size: clamp(.9rem, 1.6vw, 1.6rem); text-align: center; margin-top: 4px; line-height: 1.1; overflow-wrap: anywhere; }\n.card .solo { font-family: var(--display); font-weight: 700; font-size: clamp(1.2rem, 3vw, 2.8rem); text-align: center; line-height: 1.1; overflow-wrap: anywhere; }\n.card.gap { border-style: dashed; background: transparent; }\n.picking .card { cursor: pointer; }\n.picking .card:not(.gap):hover { border-color: var(--hide); box-shadow: 0 0 0 4px rgba(46,74,122,.25); }\n.picking .card.gap { border-color: var(--hide); }\n.pickhint { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); z-index: 5; background: var(--hide); color: var(--hide-ink); font-weight: 700; padding: .35em .9em; border-radius: 999px; font-size: .95rem; white-space: nowrap; pointer-events: none; }\n.card.gap > * { visibility: hidden; }\n.card.revealed { border-color: var(--found); box-shadow: 0 0 0 5px rgba(47,158,107,.35); animation: pop .5s ease; }\n.card.revealed > * { visibility: visible; }\n@keyframes pop { 0% { transform: scale(.6); } 70% { transform: scale(1.08); } 100% { transform: scale(1); } }\n.cover { position: absolute; inset: 0; border-radius: 16px; background: var(--hide); color: var(--hide-ink); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; text-align: center; padding: 20px; }\n.cover .eyes { width: min(340px, 60%); height: auto; }\n.cover .count { font-family: var(--display); font-size: clamp(3rem, 10vw, 7rem); font-weight: 700; font-variant-numeric: tabular-nums; min-height: 1em; line-height: 1; }\n.cover .sub { font-size: 1.1rem; opacity: .85; }\n.missing { flex: 1; width: 100%; min-height: 0; display: flex; align-items: center; justify-content: center; color: var(--ink); font-family: var(--display); font-weight: 700; text-align: center; padding: 6px; font-size: clamp(1.2rem, 3vw, 2.8rem); line-height: 1.1; overflow-wrap: anywhere; }\n.empty { flex: 1; display: flex; align-items: center; justify-content: center; text-align: center; color: var(--muted); font-size: 1.2rem; }\n@media (max-width: 1100px) { h1 { display: none; } }\n@media (prefers-reduced-motion: reduce) { .card.revealed { animation: none; } }\n<\/style>\n<\/head>\n<body>\n<div class=\"wrap\">\n  <header>\n    <h1 id=\"title\"><\/h1>\n    <div class=\"gamebtns\">\n      <button class=\"btn big hidecol\" id=\"hideBtn\" type=\"button\">Fermez les yeux<\/button>\n      <button class=\"btn big primary\" id=\"pickOpenBtn\" type=\"button\" hidden disabled>Ouvrir les yeux<\/button>\n      <button class=\"btn big found\" id=\"revealBtn\" type=\"button\" disabled>Montrer la r\u00e9ponse<\/button>\n      <button class=\"btn big\" id=\"againBtn\" type=\"button\" disabled>Nouvelle manche<\/button>\n    <\/div>\n    <div class=\"tools\">\n      <button class=\"btn\" id=\"sayBtn\" type=\"button\" title=\"R\u00e9\u00e9couter la derni\u00e8re phrase\">R\u00e9p\u00e9ter<\/button>\n      <button class=\"btn\" id=\"optsBtn\" type=\"button\" aria-expanded=\"false\" aria-controls=\"optsPanel\">R\u00e9glages<\/button>\n      <button class=\"btn\" id=\"fsBtn\" type=\"button\">Plein \u00e9cran<\/button>\n    <\/div>\n    <div id=\"optsPanel\" hidden>\n      <label>Cartes cach\u00e9es <select id=\"nHide\"><option>1<\/option><option>2<\/option><option>3<\/option><\/select><\/label>\n      <label>M\u00e9langer les cartes <input type=\"checkbox\" id=\"shuffle\"><\/label>\n      <label>Laisser une place vide <input type=\"checkbox\" id=\"gap\"><\/label>\n      <label>Afficher les mots <input type=\"checkbox\" id=\"showWords\"><\/label>\n      <label>Lecture \u00e0 voix haute <input type=\"checkbox\" id=\"audio\"><\/label>\n      <label>Accent <select id=\"accent\"><option value=\"GB\">britannique<\/option><option value=\"US\">am\u00e9ricain<\/option><\/select><\/label>\n      <label>Voix de <select id=\"gender\"><option value=\"F\">femme<\/option><option value=\"M\">homme<\/option><\/select><\/label>\n      <label>Voix <select id=\"voice\"><option value=\"\">automatique<\/option><\/select><\/label>\n      <label>D\u00e9bit <select id=\"rate\"><option value=\"0.7\">lent<\/option><option value=\"0.85\">un peu lent<\/option><option value=\"1\">normal<\/option><\/select><\/label>\n      <label>Carte \u00e0 cacher <select id=\"pick\"><option value=\"random\">au hasard<\/option><option value=\"click\">je clique dessus<\/option><\/select><\/label>\n      <label>D\u00e9compte <select id=\"secs\"><option value=\"0\">aucun<\/option><option value=\"3\">3 s<\/option><option value=\"5\">5 s<\/option><\/select><\/label>\n    <\/div>\n  <\/header>\n  <div class=\"stage\" id=\"stage\"><div class=\"grid\" id=\"grid\"><\/div><\/div>\n<\/div>\n\n<script type=\"application/json\" id=\"wm-data\">__WM_DATA__<\/script>\n<script>\n(() => {\n  const $ = id => document.getElementById(id);\n  let DATA = { title: \"What's missing?\", settings: {}, cards: [] };\n  try { DATA = JSON.parse($('wm-data').textContent); } catch (e) {}\n  const cards = (DATA.cards || []).map((c, i) => ({ id: 'c' + i, label: c.label || '', src: c.src || '', say: c.say || '', audio: c.audio || '' }));\n  const S = Object.assign({ nHide: 1, pick: 'random', shuffle: false, gap: true, showWords: false, secs: 3, audio: true, accent: 'GB', gender: 'F', voice: '', rate: 0.85 }, DATA.settings || {});\n  if (S.mode && S.shuffle === undefined) { S.shuffle = S.mode === 'shuffle'; S.gap = S.mode !== 'shuffle'; }\n\n  /* ---------- Langue du jeu (DATA.lang : en, de, es, it, fr) : voix, accents, phrases ---------- */\n  const LANGS = {\n    en: { re: /^en(-|_|$)/i, acc: [['GB', 'britannique'], ['US', 'am\u00e9ricain']], adj: 'anglaises', hello: 'Hello!', ph: { close: 'Close your eyes!', open: 'Open your eyes!', ask: \"What's missing?\" } },\n    de: { re: /^de(-|_|$)/i, acc: [['DE', 'd\u2019Allemagne'], ['AT', 'd\u2019Autriche'], ['CH', 'de Suisse']], adj: 'allemandes', hello: 'Hallo!', ph: { close: 'Augen zu!', open: 'Augen auf!', ask: 'Was fehlt?' }, miss: w => w.charAt(0).toUpperCase() + w.slice(1) + ' fehlt!' },\n    es: { re: /^es(-|_|$)/i, acc: [['ES', 'd\u2019Espagne'], ['MX', 'du Mexique'], ['US', 'des \u00c9tats-Unis']], adj: 'espagnoles', hello: '\u00a1Hola!', ph: { close: '\u00a1Cerrad los ojos!', open: '\u00a1Abrid los ojos!', ask: '\u00bfQu\u00e9 falta?' }, miss: w => '\u00a1Falta ' + w + '!' },\n    it: { re: /^it(-|_|$)/i, acc: [['IT', 'd\u2019Italie'], ['CH', 'de Suisse']], adj: 'italiennes', hello: 'Ciao!', ph: { close: 'Chiudete gli occhi!', open: 'Aprite gli occhi!', ask: 'Cosa manca?' }, miss: w => 'Manca ' + w + '!' },\n    fr: { re: /^fr(-|_|$)/i, acc: [['FR', 'de France'], ['CA', 'du Canada'], ['BE', 'de Belgique'], ['CH', 'de Suisse']], adj: 'fran\u00e7aises', hello: 'Bonjour !', ph: { close: 'Fermez les yeux !', open: 'Ouvrez les yeux !', ask: 'Qu\u2019est-ce qui manque ?' }, miss: w => 'Il manque ' + w + ' !' }\n  };\n  const LGC = LANGS[DATA.lang] ? DATA.lang : 'en', LG = LANGS[LGC];\n  const VKEY = LGC === 'en' ? 'wm-voix' : 'wm-voix-' + LGC;\n  $('accent').innerHTML = LG.acc.map(a => '<option value=\"' + a[0] + '\">' + a[1] + '<\/option>').join('');\n  const key = 'wm-game-' + (DATA.title || '');\n  try { Object.assign(S, JSON.parse(localStorage.getItem(key) || '{}')); } catch (e) {}\n  // La voix et le d\u00e9bit choisis valent pour tous les jeux ouverts sur cet ordinateur.\n  try { const vv = JSON.parse(localStorage.getItem(VKEY) || '{}'); if (vv.voice !== undefined) S.voice = vv.voice; if (vv.rate) S.rate = vv.rate; if (vv.accent) S.accent = vv.accent; if (vv.gender) S.gender = vv.gender; if (vv.pick) S.pick = vv.pick; } catch (e) {}\n  const save = () => { try { localStorage.setItem(key, JSON.stringify(S)); localStorage.setItem(VKEY, JSON.stringify({ voice: S.voice, rate: S.rate, accent: S.accent, gender: S.gender, pick: S.pick })); } catch (e) {} };\n\n  $('title').textContent = DATA.title || '';\n  document.title = (DATA.title ? DATA.title + ' \u2013 ' : '') + \"What's missing?\";\n  $('nHide').value = String(S.nHide); $('pick').value = S.pick === 'click' ? 'click' : 'random'; $('shuffle').checked = !!S.shuffle; $('gap').checked = S.gap !== false; $('showWords').checked = !!S.showWords; $('secs').value = String(S.secs);\n  $('audio').checked = !!S.audio; if (!LG.acc.some(a => a[0] === S.accent)) S.accent = LG.acc[0][0]; $('accent').value = S.accent; $('gender').value = S.gender === 'M' ? 'M' : 'F'; $('rate').value = String(S.rate);\n\n  /* ---------- Voix anglaise (synth\u00e8se vocale du navigateur, aucune connexion requise si la voix est install\u00e9e) ---------- */\n  const tts = window.speechSynthesis;\n  let voices = [];\n  // Femme ou homme : le navigateur ne le dit pas, on le devine d'apr\u00e8s le nom de la voix.\n  const FEM = /female|google us english|sonia|libby|maisie|hazel|susan|mia|abbi|bella|hollie|olivia|aria|jenny|michelle|ana\\b|zira|emma|ava|ashley|cora|elizabeth|jane|nancy|sara|amber|natasha|clara|emily|molly|samantha|karen|moira|tessa|fiona|kate|serena|victoria|allison|martha|stephanie|catherine|heather|linda|joanna|kimberly|salli|ivy|kendra|amy|nicole|zoe|evie|isla|leah|grace|freya|ruby/i;\n  const MASC = /\\bmale|ryan|george|thomas|alfie|elliot|ethan|noah|oliver|guy\\b|davis|tony|jason|christopher|eric|roger|steffan|andrew|brian|mark\\b|david|james|daniel|alex\\b|fred\\b|arthur|rishi|william|liam|connor|matthew|joey|justin|kevin|russell|brandon|ralph|aaron|tom\\b|lee\\b/i;\n  const genderOf = v => /female/i.test(v.name) ? 'F' : MASC.test(v.name) ? 'M' : FEM.test(v.name) ? 'F' : '';\n\n  function loadVoices() {\n    if (!tts) return;\n    voices = tts.getVoices().filter(v => LG.re.test(v.lang));\n    // L'accent choisi passe devant ; dans chaque accent, voix naturelles (Edge) puis Google (Chrome) puis les autres.\n    const acc = v => { const r = (v.lang.split(/[-_]/)[1] || '').toUpperCase(); return LG.acc.some(a => a[0] === r) ? r : 'XX'; };\n    const rank = v => (acc(v) === S.accent ? 0 : acc(v) === 'XX' ? 80 : 40) + (genderOf(v) === S.gender ? 0 : genderOf(v) ? 20 : 10) + (/natural/i.test(v.name) ? 0 : /google/i.test(v.name) ? 1 : 2);\n    voices.sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name));\n    const sel = $('voice'); const cur = S.voice;\n    sel.innerHTML = '<option value=\"\">automatique<\/option>';\n    LG.acc.map(a => [a[0], 'Accent ' + a[1]]).concat([['XX', 'Autres voix ' + LG.adj]]).sort((x, y) => (x[0] === S.accent ? -1 : 0) - (y[0] === S.accent ? -1 : 0)).forEach(([k, lab]) => {\n      const list = voices.filter(v => acc(v) === k); if (!list.length) return;\n      const og = document.createElement('optgroup'); og.label = lab;\n      list.forEach(v => { const o = document.createElement('option'); o.value = v.name; const gd = genderOf(v); o.textContent = v.name.replace(/^Microsoft\\s*/, '').replace(/\\s*-\\s*English.*$/, '') + ' (' + v.lang + (gd ? ', ' + (gd === 'F' ? 'femme' : 'homme') : '') + ')'; og.appendChild(o); });\n      sel.appendChild(og);\n    });\n    sel.value = voices.some(v => v.name === cur) ? cur : '';\n  }\n  if (tts) { loadVoices(); tts.onvoiceschanged = loadVoices; }\n\n  function pickVoice() {\n    return voices.find(v => v.name === S.voice) || voices[0] || null;\n  }\n  /* Sons : un fichier enregistr\u00e9 (wav, mp3\u2026) s'il y en a un, sinon la meilleure voix anglaise disponible.\n     Un fichier introuvable est remplac\u00e9 par la voix, sans erreur. */\n  const SOUNDS = DATA.sounds || {};\n  const PH = Object.assign({}, LG.ph, DATA.phrases || {});\n  const AUDIO_EXTS = ['wav', 'mp3', 'm4a', 'ogg'];\n  let lastSeq = [], playToken = 0, current = null;\n  function audioUrls(src) {\n    if (!src) return [];\n    if (/^(data:|blob:|https?:)/.test(src)) return [src];\n    const name = src.replace(/^audio\\//, '');\n    return /\\.[a-z0-9]{2,5}$/i.test(name) ? ['audio/' + name] : AUDIO_EXTS.map(e => `audio/${name}.${e}`);\n  }\n  function stopAll() { playToken++; if (current) { try { current.pause(); } catch (e) {} current = null; } if (tts) tts.cancel(); }\n  function speakText(text, token, done) {\n    if (!tts || !text) return done();\n    const parts = text.split(/(?<=[!?.])\\s+/);\n    parts.forEach((part, k) => {\n      const u = new SpeechSynthesisUtterance(part);\n      const v = pickVoice(); if (v) u.voice = v; u.lang = v ? v.lang : (LGC + '-' + S.accent);\n      u.rate = +S.rate || 0.85;\n      if (k === parts.length - 1) { u.onend = () => { if (token === playToken) done(); }; u.onerror = u.onend; }\n      tts.speak(u);\n    });\n  }\n  function playItem(item, token, done) {\n    const urls = audioUrls(item.audio);\n    const tryUrl = i => {\n      if (token !== playToken) return;\n      if (i >= urls.length) return speakText(item.text, token, done);\n      const a = new Audio(urls[i]); current = a;\n      a.onended = () => { if (token === playToken) done(); };\n      a.onerror = () => tryUrl(i + 1);\n      a.play().catch(() => tryUrl(i + 1));\n    };\n    tryUrl(0);\n  }\n  // items : [{ text, audio }] jou\u00e9s l'un apr\u00e8s l'autre\n  function say(items, test) {\n    if (!Array.isArray(items)) items = [{ text: items }];\n    if (!test) lastSeq = items;\n    stopAll();\n    if (!S.audio) return;\n    const token = playToken;\n    const next = i => { if (i < items.length && token === playToken) playItem(items[i], token, () => next(i + 1)); };\n    next(0);\n  }\n  // Phrase de r\u00e9ponse : celle du g\u00e9n\u00e9rateur, sinon \u00ab The cat is missing! \u00bb fabriqu\u00e9e \u00e0 partir du mot.\n  function answer(c) {\n    if (c.say && c.say.trim()) return c.say.trim();\n    let w = (c.label || '').trim(); if (!w) return '';\n    if (LG.miss) return LG.miss(w);\n    let m;\n    if ((m = w.match(/^(a|an)\\s+(.*)$/i))) return 'The ' + m[2] + ' is missing!';\n    if (/^two\\s/i.test(w)) return 'The ' + w + ' are missing!';\n    return w.charAt(0).toUpperCase() + w.slice(1) + ' is missing!';\n  }\n  $('sayBtn').onclick = () => { const was = S.audio; S.audio = true; say(lastSeq.length ? lastSeq : [{ text: PH.ask, audio: SOUNDS.ask }]); S.audio = was; };\n\n  let round = null, timer = null;\n\n  function cardEl(c, extra) {\n    const el = document.createElement('div');\n    el.className = 'card' + (extra ? ' ' + extra : '');\n    if (c.src) {\n      el.appendChild(picture(c));\n      if (S.showWords && c.label) { const l = document.createElement('div'); l.className = 'lbl'; l.textContent = c.label; el.appendChild(l); }\n    } else {\n      const t = document.createElement('div'); t.className = 'solo'; t.textContent = c.label; el.appendChild(t);\n    }\n    return el;\n  }\n  // Image int\u00e9gr\u00e9e (data:) ou nom d'un fichier du dossier images/ (avec ou sans extension), comme dans Ma\u00eetre des mots.\n  const EXTS = ['jpg', 'jpeg', 'png', 'webp'];\n  function picture(c) {\n    const im = document.createElement('img'); im.alt = c.label;\n    if (/^(data:|blob:|https?:)/.test(c.src)) { im.src = c.src; return im; }\n    const name = c.src.replace(/^images\\//, '');\n    const noExt = !/\\.[a-z0-9]{2,5}$/i.test(name);\n    let k = 0;\n    im.src = noExt ? `images/${name}.${EXTS[0]}` : `images/${name}`;\n    im.onerror = () => {\n      if (noExt && ++k < EXTS.length) { im.src = `images/${name}.${EXTS[k]}`; return; }\n      // Image introuvable : on affiche le mot en grand, comme une carte normale (rien qui ressemble \u00e0 une erreur).\n      const m = document.createElement('div'); m.className = 'missing'; m.textContent = c.label || '?';\n      m.title = 'Image introuvable : images/' + name;\n      const card = im.closest('.card'); if (card) { const l = card.querySelector('.lbl'); if (l) l.remove(); }\n      im.replaceWith(m);\n    };\n    return im;\n  }\n  function layout(n) {\n    const st = $('stage'); const W = st.clientWidth - 24, H = st.clientHeight - 24;\n    let best = { cols: 1, size: 0 };\n    for (let cols = 1; cols <= n; cols++) {\n      const rows = Math.ceil(n / cols);\n      const size = Math.min((W - 12 * (cols - 1)) / cols, (H - 12 * (rows - 1)) / rows);\n      if (size > best.size) best = { cols, size };\n    }\n    const s = Math.max(50, Math.floor(best.size));\n    $('grid').style.gridTemplateColumns = `repeat(${best.cols}, ${s}px)`;\n    $('grid').style.gridAutoRows = s + 'px';\n  }\n  function render() {\n    const grid = $('grid'); grid.innerHTML = '';\n    $('stage').querySelectorAll('.cover, .empty, .pickhint').forEach(e => e.remove());\n    const picking = !!(round && round.phase === 'pick');\n    $('stage').classList.toggle('picking', picking || (!round && S.pick === 'click'));\n    $('pickOpenBtn').hidden = !picking; $('pickOpenBtn').disabled = !(picking && round.hidden.length);\n    $('hideBtn').hidden = picking;\n    const nH = +S.nHide;\n    if (cards.length < (S.pick === 'click' ? 3 : nH + 2)) {\n      grid.hidden = true;\n      const e = document.createElement('div'); e.className = 'empty';\n      e.textContent = cards.length ? `Il faut au moins ${nH + 2} cartes pour cacher ${nH} carte${nH > 1 ? 's' : ''}. Changez le r\u00e9glage \u00ab Cartes cach\u00e9es \u00bb.` : 'Ce jeu ne contient pas encore de cartes.';\n      $('stage').appendChild(e);\n      $('hideBtn').disabled = $('revealBtn').disabled = $('againBtn').disabled = true;\n      return;\n    }\n    grid.hidden = false;\n    const byId = Object.fromEntries(cards.map(c => [c.id, c]));\n    if (!round) {\n      cards.forEach(c => { const el = cardEl(c); if (S.pick === 'click') el.onclick = () => { startRound(); togglePick(c.id); }; grid.appendChild(el); });\n      layout(cards.length);\n      $('hideBtn').disabled = false; $('revealBtn').disabled = true; $('againBtn').disabled = true;\n      return;\n    }\n    if (picking) {\n      // L'enseignant voit toutes les cartes et touche celles \u00e0 cacher (un 2e clic la remet).\n      round.order.forEach(id => { const el = cardEl(byId[id], round.hidden.includes(id) ? 'gap' : ''); el.onclick = () => togglePick(id); grid.appendChild(el); });\n      layout(round.order.length);\n      const h = document.createElement('div'); h.className = 'pickhint';\n      h.textContent = round.hidden.length ? round.hidden.length + ' carte' + (round.hidden.length > 1 ? 's' : '') + ' cach\u00e9e' + (round.hidden.length > 1 ? 's' : '') + ' \u2014 \u00ab Ouvrir les yeux \u00bb quand c\\'est pr\u00eat' : 'Touchez la carte \u00e0 cacher';\n      $('stage').appendChild(h);\n      $('hideBtn').disabled = true; $('revealBtn').disabled = true; $('againBtn').disabled = false;\n      return;\n    }\n    const gapMode = round.gap;\n    round.order.forEach(id => {\n      const hidden = round.hidden.includes(id);\n      if (hidden && !gapMode) return;\n      grid.appendChild(cardEl(byId[id], hidden ? (round.phase === 'shown' ? 'gap revealed' : 'gap') : ''));\n    });\n    if (!gapMode && round.phase === 'shown') round.hidden.forEach(id => grid.appendChild(cardEl(byId[id], 'revealed')));\n    layout(gapMode || round.phase === 'shown' ? round.order.length : round.order.length - round.hidden.length);\n    $('hideBtn').disabled = true;\n    $('revealBtn').disabled = round.phase !== 'ask';\n    $('againBtn').disabled = false;\n  }\n  function shuffled(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }\n  const openEyes = () => { round.phase = 'ask'; render(); say([{ text: PH.open, audio: SOUNDS.open }, { text: PH.ask, audio: SOUNDS.ask }]); };\n  function togglePick(id) {\n    if (!round || round.phase !== 'pick') return;\n    const i = round.hidden.indexOf(id);\n    if (i >= 0) round.hidden.splice(i, 1);\n    else if (round.hidden.length < cards.length - 2) round.hidden.push(id);\n    render();\n  }\n  function pickDone() {\n    if (!round || round.phase !== 'pick' || !round.hidden.length) return;\n    if (S.shuffle) round.order = shuffled(round.order);\n    openEyes();\n  }\n  function startRound() {\n    if (S.pick === 'click') {\n      round = { hidden: [], order: cards.map(c => c.id), gap: S.gap !== false, phase: 'pick' };\n      say([{ text: PH.close, audio: SOUNDS.close }]);\n      render(); return;\n    }\n    const ids = cards.map(c => c.id), pool = ids.slice(), hidden = [];\n    while (hidden.length < +S.nHide) hidden.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);\n    const order = ids.slice();\n    if (S.shuffle) for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }\n    round = { hidden, order, gap: S.gap !== false, phase: 'cover' };\n    say([{ text: PH.close, audio: SOUNDS.close }]);\n    $('hideBtn').disabled = $('revealBtn').disabled = $('againBtn').disabled = true;\n    const cv = document.createElement('div'); cv.className = 'cover';\n    const secs = +S.secs;\n    cv.innerHTML = '<svg class=\"eyes\" viewBox=\"0 0 240 120\" role=\"img\" aria-label=\"Yeux ferm\u00e9s\"><path d=\"M20 50 Q60 95 100 50\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"10\" stroke-linecap=\"round\"/><path d=\"M140 50 Q180 95 220 50\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"10\" stroke-linecap=\"round\"/><path d=\"M35 72 l-10 16 M60 82 v18 M85 72 l10 16 M155 72 l-10 16 M180 82 v18 M205 72 l10 16\" stroke=\"currentColor\" stroke-width=\"8\" stroke-linecap=\"round\"/><\/svg>'\n      + `<div class=\"count\" id=\"count\">${secs || ''}<\/div><button class=\"btn big primary\" id=\"openBtn\" type=\"button\">Ouvrir les yeux<\/button><div class=\"sub\">Espace ou clic pour continuer<\/div>`;\n    $('stage').appendChild(cv);\n    const open = () => { clearInterval(timer); timer = null; openEyes(); };\n    cv.querySelector('#openBtn').onclick = open;\n    if (secs > 0) {\n      let left = secs;\n      timer = setInterval(() => { left--; const c = $('count'); if (c) c.textContent = left > 0 ? left : ''; if (left <= 0) open(); }, 1000);\n    }\n  }\n  const reveal = () => {\n    if (!(round && round.phase === 'ask')) return;\n    round.phase = 'shown'; render();\n    const byId = Object.fromEntries(cards.map(c => [c.id, c]));\n    say(round.hidden.map(id => ({ text: answer(byId[id]), audio: byId[id].audio })));\n  };\n  const again = () => { clearInterval(timer); stopAll(); lastSeq = []; round = null; render(); };\n\n  $('pickOpenBtn').onclick = pickDone;\n  $('hideBtn').onclick = startRound; $('revealBtn').onclick = reveal; $('againBtn').onclick = again;\n  document.addEventListener('keydown', e => {\n    if (e.target.matches('input, select')) return;\n    if (e.code !== 'Space' && e.code !== 'Enter') return;\n    if (e.code === 'Enter' && e.target.matches('button')) return;\n    e.preventDefault();\n    if (!round) { if (!$('hideBtn').disabled) startRound(); }\n    else if (round.phase === 'pick') pickDone();\n    else if (round.phase === 'cover') $('openBtn') && $('openBtn').click();\n    else if (round.phase === 'ask') reveal(); else again();\n  });\n  [['nHide', 'value'], ['pick', 'value'], ['shuffle', 'checked'], ['gap', 'checked'], ['secs', 'value'], ['showWords', 'checked'], ['audio', 'checked'], ['accent', 'value'], ['gender', 'value'], ['voice', 'value'], ['rate', 'value']].forEach(([id, prop]) => {\n    $(id).onchange = () => { S[id] = $(id)[prop]; if (id === 'accent' || id === 'gender') { S.voice = ''; loadVoices(); } save(); if (id === 'accent' || id === 'gender' || id === 'voice' || id === 'rate' || (id === 'audio' && S.audio)) { say(LG.hello, true); return; } if (!round) render(); else if (id === 'showWords') render(); };\n  });\n  const closeOpts = () => { $('optsPanel').hidden = true; $('optsBtn').classList.remove('on'); $('optsBtn').setAttribute('aria-expanded', 'false'); };\n  $('optsBtn').onclick = e => { e.stopPropagation(); const open = $('optsPanel').hidden; $('optsPanel').hidden = !open; $('optsBtn').classList.toggle('on', open); $('optsBtn').setAttribute('aria-expanded', String(open)); };\n  $('optsPanel').addEventListener('click', e => e.stopPropagation());\n  document.addEventListener('click', closeOpts);\n  $('fsBtn').onclick = () => { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); } catch (e) {} };\n  document.addEventListener('fullscreenchange', () => setTimeout(render, 60));\n  window.addEventListener('resize', render);\n  if (document.fonts && document.fonts.ready) document.fonts.ready.then(render);\n  render();\n})();\n<\/script>\n<!--__WM_GC__-->\n<\/body>\n<\/html>\n";
+const GC_LINE = '<script data-goatcounter="https://euryale.goatcounter.com/count" async src="//gc.zgo.at/count.js"><\/script>';
+(() => {
+  const $ = id => document.getElementById(id);
+  let cards = [];          // {label, src} — src = image intégrée (data:) ou nom de fichier du dossier images/
+  const previewsAudio = {}; // nom de fichier -> son (data:) choisi pendant cette session
+  let sounds = { close: '', open: '', ask: '' };
+  const previews = {};     // nom de fichier -> aperçu (data:) pour les images choisies pendant cette session
+  const mode = () => document.querySelector('input[name=imgMode]:checked').value;
+  const isData = src => /^data:/.test(src || '');
+  let dirty = false;
+
+  /* ---------- Langue du jeu : voix, accents, phrases par défaut ---------- */
+  const GL = {
+    en: { re: /^en(-|_|$)/i, acc: [['GB', 'britannique'], ['US', 'américain']], ph: { close: 'Close your eyes!', open: 'Open your eyes!', ask: "What's missing?" }, ex: 'The cat is missing!' },
+    de: { re: /^de(-|_|$)/i, acc: [['DE', 'd’Allemagne'], ['AT', 'd’Autriche'], ['CH', 'de Suisse']], ph: { close: 'Augen zu!', open: 'Augen auf!', ask: 'Was fehlt?' }, miss: w => w.charAt(0).toUpperCase() + w.slice(1) + ' fehlt!', ex: 'Die Katze fehlt!' },
+    es: { re: /^es(-|_|$)/i, acc: [['ES', 'd’Espagne'], ['MX', 'du Mexique'], ['US', 'des États-Unis']], ph: { close: '¡Cerrad los ojos!', open: '¡Abrid los ojos!', ask: '¿Qué falta?' }, miss: w => '¡Falta ' + w + '!', ex: '¡Falta el gato!' },
+    it: { re: /^it(-|_|$)/i, acc: [['IT', 'd’Italie'], ['CH', 'de Suisse']], ph: { close: 'Chiudete gli occhi!', open: 'Aprite gli occhi!', ask: 'Cosa manca?' }, miss: w => 'Manca ' + w + '!', ex: 'Manca il gatto!' },
+    fr: { re: /^fr(-|_|$)/i, acc: [['FR', 'de France'], ['CA', 'du Canada'], ['BE', 'de Belgique'], ['CH', 'de Suisse']], ph: { close: 'Fermez les yeux !', open: 'Ouvrez les yeux !', ask: 'Qu’est-ce qui manque ?' }, miss: w => 'Il manque ' + w + ' !', ex: 'Il manque le chat !' }
+  };
+  const lang = () => GL[$('lang').value] ? $('lang').value : 'en';
+  const vkey = () => lang() === 'en' ? 'wm-voix' : 'wm-voix-' + lang();
+  function setAccents(want) {
+    const a = GL[lang()].acc; $('accent').innerHTML = a.map(x => `<option value="${x[0]}">${x[1]}</option>`).join('');
+    $('accent').value = a.some(x => x[0] === want) ? want : a[0][0];
+  }
+  try { const l0 = localStorage.getItem('suite-langue'); if (GL[l0]) $('lang').value = l0; } catch (e) {}
+  setAccents('');
+  /* ---------- Building the game file ---------- */
+  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  function slug(s) {
+    return (s || 'jeu').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'jeu';
+  }
+  function gather() {
+    return {
+      title: $('title').value.trim() || 'Sans titre',
+      imageMode: mode(),
+      sounds: { ...sounds },
+      lang: lang(),
+      phrases: Object.fromEntries(PHRASES.map(([k, t]) => [k, phraseOf(k, t)])),
+      settings: { pick: $('pick').value, nHide: +$('nHide').value, shuffle: $('shuffle').checked, gap: $('gap').checked, showWords: $('showWords').checked, secs: +$('secs').value, audio: $('audio').checked, accent: $('accent').value, gender: $('gender').value },
+      cards: cards.map(c => ({ label: c.label.trim(), src: c.src || '', say: (c.say || '').trim() || defaultSay(c.label), audio: c.audio || '' }))
+    };
+  }
+  function build(data, github) {
+    const json = JSON.stringify(data).replace(/</g, '\\u003c');
+    return TEMPLATE
+      .replace('__WM_TITLE__', () => esc(data.title))
+      .replace('__WM_DATA__', () => json)
+      .replace('<!--__WM_GC__-->', () => github ? GC_LINE : '');
+  }
+  const fileName = () => 'whats-missing-' + slug($('title').value.trim()) + ($('github').checked ? '-github' : '') + '.html';
+  window.WM = { build, slug };
+
+  /* ---------- Images ---------- */
+  function shrink(file) {
+    return new Promise(res => {
+      const fr = new FileReader();
+      fr.onload = () => {
+        const im = new Image();
+        im.onload = () => {
+          const M = 500, k = Math.min(1, M / Math.max(im.width, im.height));
+          const cv = document.createElement('canvas'); cv.width = Math.max(1, Math.round(im.width * k)); cv.height = Math.max(1, Math.round(im.height * k));
+          const g = cv.getContext('2d');
+          const jpeg = /jpe?g/i.test(file.type);
+          if (jpeg) { g.fillStyle = '#fff'; g.fillRect(0, 0, cv.width, cv.height); }
+          g.drawImage(im, 0, 0, cv.width, cv.height);
+          res(jpeg ? cv.toDataURL('image/jpeg', 0.85) : cv.toDataURL('image/png'));
+        };
+        im.onerror = () => res(null);
+        im.src = fr.result;
+      };
+      fr.onerror = () => res(null);
+      fr.readAsDataURL(file);
+    });
+  }
+  // Phrase dite à la révélation : « The cat is missing! » à partir de « a cat » (modifiable sous chaque carte).
+  function defaultSay(label) {
+    const w = (label || '').trim(); if (!w) return '';
+    if (GL[lang()].miss) return GL[lang()].miss(w);
+    let m;
+    if ((m = w.match(/^(a|an)\s+(.*)$/i))) return 'The ' + m[2] + ' is missing!';
+    if (/^two\s/i.test(w)) return 'The ' + w + ' are missing!';
+    return w.charAt(0).toUpperCase() + w.slice(1) + ' is missing!';
+  }
+  function speak(text) {
+    const tts = window.speechSynthesis; if (!tts || !text) return;
+    tts.cancel();
+    const want = $('accent').value;
+    const acc = v => { const r = (v.lang.split(/[-_]/)[1] || '').toUpperCase(); return GL[lang()].acc.some(a => a[0] === r) ? r : 'XX'; };
+    // Femme ou homme : le navigateur ne le dit pas, on le devine d'après le nom de la voix.
+  const FEM = /female|google us english|sonia|libby|maisie|hazel|susan|mia|abbi|bella|hollie|olivia|aria|jenny|michelle|ana\b|zira|emma|ava|ashley|cora|elizabeth|jane|nancy|sara|amber|natasha|clara|emily|molly|samantha|karen|moira|tessa|fiona|kate|serena|victoria|allison|martha|stephanie|catherine|heather|linda|joanna|kimberly|salli|ivy|kendra|amy|nicole|zoe|evie|isla|leah|grace|freya|ruby/i;
+  const MASC = /\bmale|ryan|george|thomas|alfie|elliot|ethan|noah|oliver|guy\b|davis|tony|jason|christopher|eric|roger|steffan|andrew|brian|mark\b|david|james|daniel|alex\b|fred\b|arthur|rishi|william|liam|connor|matthew|joey|justin|kevin|russell|brandon|ralph|aaron|tom\b|lee\b/i;
+  const genderOf = v => /female/i.test(v.name) ? 'F' : MASC.test(v.name) ? 'M' : FEM.test(v.name) ? 'F' : '';
+    const wantG = $('gender').value;
+    const rank = v => (acc(v) === want ? 0 : acc(v) === 'XX' ? 80 : 40) + (genderOf(v) === wantG ? 0 : genderOf(v) ? 20 : 10) + (/natural/i.test(v.name) ? 0 : /google/i.test(v.name) ? 1 : 2);
+    let saved = ''; try { saved = JSON.parse(localStorage.getItem(vkey()) || '{}').voice || ''; } catch (e) {}
+    const list = tts.getVoices().filter(v => GL[lang()].re.test(v.lang)).sort((a, b) => rank(a) - rank(b));
+    const v = list.find(x => x.name === saved && acc(x) === want && genderOf(x) === wantG) || list[0];
+    const u = new SpeechSynthesisUtterance(text); if (v) u.voice = v; u.lang = v ? v.lang : (lang() + '-' + want); u.rate = 0.85; tts.speak(u);
+  }
+  /* ---------- Sons ---------- */
+  const readData = file => new Promise(res => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.onerror = () => res(null); fr.readAsDataURL(file); });
+  function setAudio(fileName, dataUrl) {
+    if (mode() === 'embed') return dataUrl;
+    previewsAudio[fileName] = dataUrl; return fileName;
+  }
+  let playing = null;
+  function listen(src, text) {
+    if (playing) { try { playing.pause(); } catch (e) {} playing = null; }
+    if (window.speechSynthesis) speechSynthesis.cancel();
+    let urls = [];
+    if (src) {
+      if (isData(src)) urls = [src];
+      else if (previewsAudio[src]) urls = [previewsAudio[src]];
+      else { const n = src.replace(/^audio\//, ''); urls = /\.[a-z0-9]{2,5}$/i.test(n) ? ['audio/' + n] : ['wav', 'mp3', 'm4a', 'ogg'].map(e => `audio/${n}.${e}`); }
+    }
+    const tryUrl = i => {
+      if (i >= urls.length) return speak(text);
+      const a = new Audio(urls[i]); playing = a;
+      a.onerror = () => tryUrl(i + 1); a.play().catch(() => tryUrl(i + 1));
+    };
+    tryUrl(0);
+  }
+  // Une ligne « son » : choisir un fichier, voir/modifier son nom dans audio/, écouter, retirer.
+  function soundField(label, get, set, text, compact) {
+    const row = document.createElement('div'); row.className = 'snd';
+    if (label) { const w = document.createElement('span'); w.className = 'what'; w.textContent = label; row.appendChild(w); }
+    const fn = document.createElement('div'); fn.className = 'fname';
+    const pre = document.createElement('span'); pre.textContent = 'audio/';
+    const fin = document.createElement('input'); fin.type = 'text'; fin.setAttribute('aria-label', 'Fichier son ' + (label || text()));
+    const src = get();
+    if (isData(src)) { fin.value = ''; fin.placeholder = '(son intégré)'; } else { fin.value = src; fin.placeholder = compact ? 'voix auto' : 'aucun : voix automatique'; }
+    fin.onchange = () => { const v = fin.value.trim().replace(/^audio\//, ''); if (v || !isData(get())) { set(v); dirty = true; renderAll(); } };
+    fn.append(pre, fin);
+    const pickB = document.createElement('label'); pickB.className = 'btn small'; pickB.textContent = get() ? 'Changer le son' : 'Choisir un son';
+    const fi = document.createElement('input'); fi.type = 'file'; fi.accept = 'audio/*,.wav,.mp3,.m4a,.ogg'; fi.hidden = true;
+    fi.onchange = async () => { const f = fi.files[0]; if (!f) return; const d = await readData(f); if (d) { set(setAudio(f.name, d)); dirty = true; renderAll(); } };
+    pickB.appendChild(fi);
+    const lis = document.createElement('button'); lis.type = 'button'; lis.className = 'btn small'; lis.textContent = 'Écouter';
+    lis.onclick = () => listen(get(), text());
+    const rm = document.createElement('button'); rm.type = 'button'; rm.className = 'btn small danger'; rm.textContent = 'Retirer'; rm.hidden = !get();
+    rm.onclick = () => { set(''); dirty = true; renderAll(); };
+    if (compact) { const r2 = document.createElement('div'); r2.className = 'row2'; r2.append(pickB, lis, rm); row.append(fn, r2); }
+    else row.append(fn, pickB, lis, rm);
+    return row;
+  }
+  const phrasesDe = l => [['close', GL[l].ph.close], ['open', GL[l].ph.open], ['ask', GL[l].ph.ask]];
+  let PHRASES = phrasesDe(lang());
+  let phrases = {};   // phrases modifiées (vide = phrase par défaut)
+  const phraseOf = (k, t) => (phrases[k] || '').trim() || t;
+  function renderSounds() {
+    const box = $('sounds'); box.innerHTML = '';
+    PHRASES.forEach(([k, t]) => {
+      const row = soundField('', () => sounds[k], v => { sounds[k] = v; }, () => phraseOf(k, t));
+      const inp = document.createElement('input'); inp.type = 'text'; inp.className = 'phrase'; inp.id = 'ph-' + k;
+      inp.value = phrases[k] || ''; inp.placeholder = t; inp.setAttribute('aria-label', 'Phrase dite : ' + t);
+      inp.oninput = () => { phrases[k] = inp.value; dirty = true; };
+      row.prepend(inp); box.appendChild(row);
+    });
+  }
+  function renderAll() { renderSounds(); renderCards(); }
+  $('lang').addEventListener('change', () => { PHRASES = phrasesDe(lang()); setAccents($('accent').value); dirty = true; renderAll(); });
+  // Selon le mode : on garde l'image (intégrée) ou seulement son nom (dossier images/).
+  function setImage(fileName, dataUrl) {
+    if (mode() === 'embed') return dataUrl;
+    previews[fileName] = dataUrl; return fileName;
+  }
+  const labelFrom = name => name.replace(/\.[^.]+$/, '').replace(/^\d+[\s._-]*/, '').replace(/[_-]+/g, ' ').trim();
+  async function addFiles(list) {
+    const files = [...list].filter(f => f.type.startsWith('image/')).sort((a, b) => a.name.localeCompare(b.name, 'fr', { numeric: true }));
+    for (const f of files) { const src = await shrink(f); if (src) cards.push({ label: labelFrom(f.name), src: setImage(f.name, src) }); }
+    dirty = true; renderCards();
+  }
+
+  /* ---------- Card list ---------- */
+  function renderCards() {
+    const box = $('cards'); box.innerHTML = '';
+    $('count').textContent = cards.length + (cards.length > 1 ? ' cartes' : ' carte');
+    if (!cards.length) { const e = document.createElement('div'); e.className = 'empty'; e.style.gridColumn = '1 / -1'; e.textContent = "Aucune carte pour l'instant. Ajoute des images ci-dessus."; box.appendChild(e); }
+    cards.forEach((c, i) => {
+      const d = document.createElement('div'); d.className = 'c';
+      const num = document.createElement('div'); num.className = 'num'; num.textContent = 'Carte ' + (i + 1);
+      const pick = document.createElement('label'); pick.className = 'pick' + (c.src ? ' has' : ''); pick.tabIndex = 0;
+      pick.title = c.src ? "Changer l'image" : 'Choisir une image';
+      const shown = isData(c.src) ? c.src : previews[c.src];
+      if (shown) { const im = document.createElement('img'); im.src = shown; im.alt = c.label; pick.appendChild(im); }
+      else if (c.src) {
+        // Le générateur est souvent rangé à côté du dossier images/ : on essaie d'y afficher l'image.
+        const im = document.createElement('img'); im.alt = c.label;
+        const noExt = !/\.[a-z0-9]{2,5}$/i.test(c.src); const ex = ['jpg', 'jpeg', 'png', 'webp']; let k = 0;
+        im.src = 'images/' + c.src + (noExt ? '.' + ex[0] : '');
+        im.onerror = () => {
+          if (noExt && ++k < ex.length) { im.src = 'images/' + c.src + '.' + ex[k]; return; }
+          const m = document.createElement('span'); m.className = 'miss'; m.textContent = 'images/' + c.src; im.replaceWith(m);
+        };
+        pick.appendChild(im);
+      }
+      else pick.textContent = '+ image';
+      const fi = document.createElement('input'); fi.type = 'file'; fi.accept = 'image/*'; fi.hidden = true;
+      fi.onchange = async () => { const f = fi.files[0]; if (!f) return; const src = await shrink(f); if (src) { c.src = setImage(f.name, src); if (!c.label) c.label = labelFrom(f.name); dirty = true; renderCards(); } };
+      pick.appendChild(fi);
+      pick.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fi.click(); } });
+      const inp = document.createElement('input'); inp.type = 'text'; inp.value = c.label; inp.placeholder = 'mot'; inp.id = 'w' + i; inp.setAttribute('aria-label', 'Mot de la carte ' + (i + 1));
+      const sayRow = document.createElement('div'); sayRow.className = 'sayrow';
+      const sy = document.createElement('input'); sy.type = 'text'; sy.id = 's' + i; sy.setAttribute('aria-label', 'Phrase entendue pour la carte ' + (i + 1));
+      sy.value = c.say || ''; sy.placeholder = defaultSay(c.label) || GL[lang()].ex;
+      sy.oninput = () => { c.say = sy.value; dirty = true; };
+      const lis = document.createElement('button'); lis.type = 'button'; lis.className = 'btn small'; lis.textContent = 'Écouter la phrase'; lis.title = 'Écouter la phrase';
+      lis.onclick = () => listen(c.audio, (c.say || '').trim() || defaultSay(c.label));
+      sayRow.append(sy, soundField('', () => c.audio || '', v => { c.audio = v; }, () => (c.say || '').trim() || defaultSay(c.label), true));
+      inp.oninput = () => { c.label = inp.value; sy.placeholder = defaultSay(c.label) || GL[lang()].ex; dirty = true; };
+      // Nom du fichier dans images/ (vide si l'image est intégrée)
+      const fn = document.createElement('div'); fn.className = 'fname';
+      const pre = document.createElement('span'); pre.textContent = 'images/';
+      const fin = document.createElement('input'); fin.type = 'text'; fin.id = 'f' + i; fin.setAttribute('aria-label', "Nom du fichier image de la carte " + (i + 1));
+      if (isData(c.src)) { fin.value = ''; fin.placeholder = '(image intégrée)'; } else { fin.value = c.src; fin.placeholder = 'ex. : a-dog.png'; }
+      fin.onchange = () => { const v = fin.value.trim().replace(/^images\//, ''); if (v || !isData(c.src)) { c.src = v; dirty = true; renderCards(); } };
+      fn.append(pre, fin);
+      const acts = document.createElement('div'); acts.className = 'acts';
+      const mk = (txt, title, fn2, cls) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn small' + (cls ? ' ' + cls : ''); b.textContent = txt; b.title = title; b.setAttribute('aria-label', title); b.onclick = fn2; return b; };
+      const up = mk('←', 'Avancer la carte', () => { if (i > 0) { [cards[i - 1], cards[i]] = [cards[i], cards[i - 1]]; dirty = true; renderCards(); } }); up.disabled = i === 0;
+      const dn = mk('→', 'Reculer la carte', () => { if (i < cards.length - 1) { [cards[i + 1], cards[i]] = [cards[i], cards[i + 1]]; dirty = true; renderCards(); } }); dn.disabled = i === cards.length - 1;
+      const rm = mk('Supprimer', 'Supprimer la carte', () => { cards.splice(i, 1); dirty = true; renderCards(); }, 'danger');
+      const left = document.createElement('span'); left.style.display = 'flex'; left.style.gap = '4px'; left.append(up, dn);
+      acts.append(left, rm);
+      d.append(num, pick, inp, fn, sayRow, acts); box.appendChild(d);
+    });
+    $('fname').textContent = 'Nom du fichier : ' + fileName();
+    const names = cards.filter(c => c.src && !isData(c.src)).map(c => c.src);
+    const auds = [...Object.values(sounds), ...cards.map(c => c.audio)].filter(x => x && !isData(x));
+    const need = $('need');
+    if (names.length || auds.length) {
+      need.hidden = false; need.innerHTML = '';
+      const list = (arr, folder, ext) => {
+        const u = [...new Set(arr)];
+        const p = document.createElement('div');
+        p.append(`Dossier ${folder}/ (${u.length} fichier${u.length > 1 ? 's' : ''}) : `);
+        u.forEach((n, k) => { if (k) p.append(', '); const code = document.createElement('code'); code.textContent = n; p.append(code); });
+        p.append('. Sans extension, le jeu essaie ' + ext + '.');
+        need.appendChild(p);
+      };
+      { const h = document.createElement("div"); h.style.fontWeight = "700"; h.textContent = "À côté du fichier du jeu, il faut :"; need.appendChild(h); }
+      if (names.length) list(names, 'images', '.jpg, .jpeg, .png puis .webp');
+      if (auds.length) list(auds, 'audio', '.wav, .mp3, .m4a puis .ogg');
+    } else need.hidden = true;
+  }
+
+  /* ---------- Open / new ---------- */
+  function load(data) {
+    $('title').value = data.title || '';
+    const s = data.settings || {};
+    $('pick').value = s.pick === 'click' ? 'click' : 'random'; $('nHide').value = String(s.nHide || 1); $('shuffle').checked = s.shuffle !== undefined ? !!s.shuffle : s.mode === 'shuffle'; $('gap').checked = s.gap !== undefined ? s.gap !== false : s.mode !== 'shuffle'; $('secs').value = String(s.secs ?? 3); $('showWords').checked = !!s.showWords; $('audio').checked = s.audio !== false; $('lang').value = GL[data.lang] ? data.lang : (data.cards && data.cards.length ? 'en' : $('lang').value); PHRASES = phrasesDe(lang()); setAccents(s.accent); $('gender').value = s.gender === 'M' ? 'M' : 'F';
+    cards = (data.cards || []).map(c => ({ label: c.label || '', src: c.src || '', say: (c.say && c.say !== defaultSay(c.label)) ? c.say : '', audio: c.audio || '' }));
+    sounds = Object.assign({ close: '', open: '', ask: '' }, data.sounds || {});
+    phrases = {}; PHRASES.forEach(([k, t]) => { const v = (data.phrases || {})[k]; if (v && v !== t) phrases[k] = v; });
+    const m = data.imageMode || (cards.some(c => c.src && !isData(c.src)) ? 'folder' : 'embed');
+    document.querySelector(`input[name=imgMode][value="${m}"]`).checked = true;
+    dirty = false; renderAll();
+  }
+  $('openIn').onchange = async e => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    const st = $('openStatus');
+    try {
+      const txt = await f.text();
+      const m = txt.match(/<script type="application\/json" id="wm-data">([\s\S]*?)<\/script>/);
+      if (!m) throw new Error('format');
+      load(JSON.parse(m[1]));
+      $('github').checked = /-github\.html?$/i.test(f.name);
+      renderCards();
+      st.className = 'status ok'; st.textContent = '« ' + ($('title').value || f.name) + ' » ouvert : ' + cards.length + ' cartes.';
+    } catch (err) {
+      st.className = 'status err'; st.textContent = "Ce fichier n'est pas un jeu créé avec ce générateur. Choisis un fichier whats-missing-….html.";
+    }
+  };
+  function doNew() { load({ title: '', settings: {}, cards: [] }); $('openStatus').textContent = ''; $('newConfirm').innerHTML = ''; $('title').focus(); }
+  $('newBtn').onclick = () => {
+    if (!cards.length && !$('title').value) return doNew();
+    $('newConfirm').innerHTML = '<span class="confirm">Effacer le jeu en cours ? <button class="btn small danger" type="button" id="yesNew">Oui, effacer</button><button class="btn small" type="button" id="noNew">Annuler</button></span>';
+    $('yesNew').onclick = doNew; $('noNew').onclick = () => { $('newConfirm').innerHTML = ''; };
+  };
+
+  /* ---------- Download / preview ---------- */
+  function check() {
+    const st = $('dlStatus');
+    const n = cards.length, nH = +$('nHide').value;
+    if (n < nH + 2) { st.className = 'status err'; st.textContent = `Il faut au moins ${nH + 2} cartes (il y en a ${n}).`; return false; }
+    const empty = cards.findIndex(c => !c.src && !c.label.trim());
+    if (empty >= 0) { st.className = 'status err'; st.textContent = `La carte ${empty + 1} n'a ni image ni mot.`; return false; }
+    return true;
+  }
+  $('dlBtn').onclick = () => {
+    if (!check()) return;
+    const html = build(gather(), $('github').checked);
+    const url = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+    const a = document.createElement('a'); a.href = url; a.download = fileName(); document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    dirty = false;
+    const st = $('dlStatus'); st.className = 'status ok'; st.textContent = 'Fichier téléchargé : ' + fileName() + ' (' + Math.round(html.length / 1024) + ' Ko).' + ($('need').hidden ? '' : ' Place-le à côté des dossiers indiqués.');
+  };
+  $('previewBtn').onclick = () => {
+    if (!check()) return;
+    const data = gather();
+    const pa = x => (x && !isData(x) && previewsAudio[x]) ? previewsAudio[x] : x;
+    data.cards = data.cards.map(c => ({ ...c, src: (!isData(c.src) && previews[c.src]) ? previews[c.src] : c.src, audio: pa(c.audio) }));
+    data.sounds = { close: pa(data.sounds.close), open: pa(data.sounds.open), ask: pa(data.sounds.ask) };
+    const url = URL.createObjectURL(new Blob([build(data, false)], { type: 'text/html' }));
+    const w = window.open(url, '_blank');
+    const st = $('dlStatus');
+    if (!w) { st.className = 'status err'; st.textContent = "Le navigateur a bloqué la nouvelle fenêtre. Autorise les fenêtres pour cette page, ou télécharge le fichier."; }
+    else { st.className = 'status ok'; st.textContent = "Aperçu ouvert dans un nouvel onglet." + (data.cards.some(c => c.src && !isData(c.src)) ? " Les images que tu n'as pas choisies ici apparaissent avec leur mot à la place de l'image dans l'aperçu ; elles s'afficheront quand le jeu sera à côté de son dossier images/." : ''); }
+  };
+
+  /* ---------- Wiring ---------- */
+  $('filesIn').onchange = e => { addFiles(e.target.files); e.target.value = ''; };
+  const drop = $('drop');
+  drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); });
+  drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+  drop.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('over'); addFiles(e.dataTransfer.files); });
+  $('addBtn').onclick = () => { cards.push({ label: '', src: '' }); dirty = true; renderCards(); const last = $('w' + (cards.length - 1)); if (last) last.focus(); };
+  ['title', 'github'].forEach(id => $(id).addEventListener('input', () => { dirty = true; $('fname').textContent = 'Nom du fichier : ' + fileName(); }));
+  $('github').addEventListener('change', () => { $('fname').textContent = 'Nom du fichier : ' + fileName(); });
+  window.addEventListener('beforeunload', e => { if (dirty && cards.length) { e.preventDefault(); e.returnValue = ''; } });
+  document.querySelectorAll('input[name=imgMode]').forEach(r => r.addEventListener('change', renderAll));
+  $('nHide').value = '1'; $('secs').value = '3';
+  renderAll();
+})();
+</script>
+<script data-goatcounter="https://euryale.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>

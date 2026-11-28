@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mon avatar kawaï</title>
+<style>
+:root{
+  --bg:#FFF8F1; --ink:#3B2F3A; --soft:#7A6A78; --card:#FFFFFF; --line:#F0DCE4;
+  --accent:#E8638C; --accent2:#7C6CD8; --ok:#3DAA5C;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:"Nunito","Trebuchet MS","Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+button{font-family:inherit;cursor:pointer}
+header{display:flex;align-items:center;gap:12px;padding:10px 16px;background:#fff;border-bottom:3px solid var(--line);flex-wrap:wrap}
+header h1{font-size:1.35rem;margin:0 8px 0 0;color:var(--accent)}
+.modes{display:flex;gap:6px;margin-left:auto}
+.btn{border:none;border-radius:14px;padding:10px 14px;font-size:1rem;font-weight:700;background:#F4EEF6;color:var(--ink);display:inline-flex;align-items:center;gap:6px}
+.btn:hover{filter:brightness(.96)}
+.btn.primary{background:var(--accent);color:#fff}
+.btn.violet{background:var(--accent2);color:#fff}
+.btn.green{background:var(--ok);color:#fff}
+.btn.on{outline:3px solid var(--accent2)}
+.btn .big{font-size:1.3rem}
+
+/* ---------- Créer ---------- */
+#viewCreate{display:grid;grid-template-columns:minmax(300px,42%) 1fr;gap:16px;padding:16px;min-height:calc(100% - 64px)}
+.stage{background:var(--card);border-radius:24px;padding:14px;box-shadow:0 4px 0 var(--line);display:flex;flex-direction:column;gap:12px;align-self:start;position:sticky;top:12px}
+.stage .preview{border-radius:18px;overflow:hidden;line-height:0}
+.stage .preview svg{width:100%;height:auto;display:block}
+.nameRow{display:flex;gap:8px;align-items:center}
+.nameRow input{flex:1;font-size:1.4rem;font-weight:800;padding:10px 14px;border-radius:14px;border:3px solid var(--line);font-family:inherit;color:var(--ink);min-width:0}
+.nameRow input:focus{outline:none;border-color:var(--accent)}
+.hint{font-size:.82rem;color:var(--soft);margin:-4px 2px 0}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+
+.panel{background:var(--card);border-radius:24px;padding:14px;box-shadow:0 4px 0 var(--line)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.tab{border:none;border-radius:16px;background:#F7F1F8;padding:8px 10px;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:74px;font-weight:700;color:var(--soft);font-size:.8rem}
+.tab .ico{font-size:1.9rem;line-height:1}
+.tab.active{background:var(--accent);color:#fff}
+.group{margin:6px 0 16px}
+.group h3{margin:0 0 8px;font-size:1rem;color:var(--soft);display:flex;gap:8px;align-items:center}
+.group h3 small{font-weight:600;font-size:.8rem}
+.opts{display:flex;flex-wrap:wrap;gap:10px}
+.sw{width:58px;height:58px;border-radius:50%;border:4px solid #fff;box-shadow:0 0 0 2px var(--line)}
+.sw.sel{box-shadow:0 0 0 4px var(--accent)}
+.th{width:112px;border:3px solid var(--line);background:#fff;border-radius:18px;padding:4px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.78rem;color:var(--soft);font-weight:700}
+.th svg{width:100%;height:auto;display:block;border-radius:12px}
+.th.sel{border-color:var(--accent);background:#FFF0F5;color:var(--accent)}
+.th .none{width:100%;aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:2.6rem;color:#C9B8C6}
+
+/* ---------- Classe ---------- */
+#viewClass{display:none;padding:16px}
+.classBar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.classBar .count{font-weight:800;color:var(--soft);margin-right:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
+.card{background:#fff;border-radius:20px;box-shadow:0 4px 0 var(--line);padding:8px;display:flex;flex-direction:column;align-items:center;gap:6px;position:relative}
+.card .av{width:100%;border-radius:14px;overflow:hidden;line-height:0;cursor:pointer}
+.card .av svg{width:100%;height:auto}
+.card .nm{font-size:1.2rem;font-weight:800}
+.card .tools{display:flex;gap:6px}
+.card .tools button{border:none;background:#F4EEF6;border-radius:10px;padding:5px 9px;font-size:1rem}
+.card .tools button.danger{background:#E74C3C;color:#fff;font-size:.85rem;font-weight:800}
+.card .tools{flex-wrap:wrap;justify-content:center}
+.card .tools button.has{background:#DFF5E3}
+.card .tools button.rec{background:#E74C3C;color:#fff}
+.card .snd{position:absolute;top:12px;left:12px;background:#fff;border-radius:50%;width:34px;height:34px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;box-shadow:0 2px 0 var(--line)}
+#show .sbar{display:flex;align-items:center;gap:16px;min-height:64px}
+#show .play{font-size:1.8rem;width:64px;height:64px;border-radius:50%;border:none;background:#3DAA5C;color:#fff}
+#show .play.off{visibility:hidden}
+#show .auto{color:#fff;font-weight:700;display:flex;gap:6px;align-items:center}
+#show .auto input{width:22px;height:22px}
+#show .av{height:76vh}
+.empty{background:#fff;border-radius:20px;padding:30px;text-align:center;color:var(--soft);font-size:1.1rem}
+.titleIn{font-size:1rem;padding:9px 12px;border-radius:12px;border:2px solid var(--line);font-family:inherit;min-width:230px}
+
+/* ---------- Présentation ---------- */
+#show{position:fixed;inset:0;background:rgba(40,30,45,.92);display:none;align-items:center;justify-content:center;z-index:50}
+#show .inner{display:flex;flex-direction:column;align-items:center;gap:10px;height:96vh}
+#show .av{height:84vh;aspect-ratio:400/420;border-radius:28px;overflow:hidden;line-height:0;background:#fff}
+#show .av svg{width:100%;height:100%}
+#show .nm{color:#fff;font-size:2.6rem;font-weight:900}
+#show .nav{position:fixed;top:50%;transform:translateY(-50%);font-size:3rem;background:rgba(255,255,255,.15);color:#fff;border:none;border-radius:50%;width:84px;height:84px}
+#show .prev{left:20px} #show .next{right:20px}
+#show .close{position:fixed;top:16px;right:16px;font-size:1.6rem;background:rgba(255,255,255,.2);color:#fff;border:none;border-radius:50%;width:60px;height:60px}
+
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 20px;border-radius:14px;font-weight:700;opacity:0;transition:opacity .3s;pointer-events:none;z-index:60}
+.toast.show{opacity:1}
+
+#cardsView{display:none;position:fixed;inset:0;background:#EDE6EE;z-index:70;overflow:auto}
+#cardsView .bar{position:sticky;top:0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 16px;background:#fff;border-bottom:3px solid var(--line);z-index:2}
+#cardsView .bar .hint{margin:0}
+#cardsList{display:flex;flex-direction:column;align-items:center;gap:18px;padding:18px}
+.cardpage{width:min(1000px,96vw);background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.12);line-height:0}
+.cardpage svg{width:100%;height:auto}
+#cardsList.bw .cardpage svg{filter:grayscale(1)}
+@media print{
+  @page{size:A4 landscape;margin:0}
+  body.printing > *:not(#cardsView){display:none !important}
+  body.printing{background:#fff}
+  body.printing #cardsView{position:static;display:block !important;overflow:visible;background:#fff}
+  body.printing #cardsView .bar{display:none}
+  body.printing #cardsList{display:block;padding:0}
+  body.printing .cardpage{width:297mm;height:209mm;box-shadow:none;display:flex;align-items:center;justify-content:center;break-after:page;page-break-after:always}
+  body.printing .cardpage svg{width:285mm;height:auto}
+}
+a.btn{text-decoration:none}
+.voice{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;padding:8px 10px;border:2px dashed var(--line);border-radius:16px}
+.voice .vlab{font-weight:800}
+.voice .vstate{color:var(--soft);font-size:.9rem}
+#vRec.rec{background:#E74C3C;color:#fff}
+body.eleve #boardTitle, body.eleve #bBoard, body.eleve #bCards, body.eleve #bExport, body.eleve #bImport,
+body.eleve #bClear, body.eleve #bSounds, body.eleve .classBar + .hint,
+body.eleve [data-act=edit], body.eleve [data-act=png], body.eleve [data-act=del], body.eleve [data-act=snd],
+body.eleve [data-act=rec], body.eleve [data-act=unsnd]{display:none !important}
+@media (max-width:820px){
+  #viewCreate{grid-template-columns:1fr}
+  .stage{position:static}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <a class="btn" id="homeLink" href="index.html" title="Accueil de la suite" hidden><span class="big">🏠</span></a>
+  <h1>✿ Mon avatar kawaï</h1>
+  <div class="modes">
+    <button class="btn on" id="mCreate"><span class="big">🎨</span> Créer</button>
+    <button class="btn" id="mClass"><span class="big">👥</span> Ma classe <span id="nbBadge"></span></button>
+  </div>
+</header>
+
+<!-- ============ CRÉER ============ -->
+<main id="viewCreate">
+  <section class="stage">
+    <div class="preview" id="preview"></div>
+    <div class="nameRow">
+      <input id="name" maxlength="18" placeholder="Prénom" autocomplete="off">
+    </div>
+    <p class="hint">Le prénom seulement, sans nom de famille.</p>
+    <div class="actions">
+      <button class="btn" id="bRandom" title="Au hasard"><span class="big">🎲</span></button>
+      <button class="btn" id="bReset" title="Recommencer"><span class="big">🔄</span></button>
+      <button class="btn violet" id="bPng"><span class="big">💾</span> Image</button>
+      <button class="btn green" id="bSave"><span class="big">➕</span> <span id="bSaveTxt">Dans ma classe</span></button>
+    </div>
+    <div class="voice">
+      <span class="vlab">🔊 Ma voix</span>
+      <button class="btn" id="vFile" title="Choisir le fichier son de l'élève (.wav, .mp3, .m4a…)">🎵 Mon fichier son</button>
+      <button class="btn" id="vRec" title="S'enregistrer au micro">🎤 M'enregistrer</button>
+      <button class="btn" id="vPlay" title="Écouter" hidden>▶️</button>
+      <button class="btn" id="vDel" title="Retirer le son" hidden>🔇</button>
+      <span class="vstate" id="vState"></span>
+      <input type="file" id="vIn" accept="audio/*,.wav,.mp3,.m4a,.ogg,.webm" hidden>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="tabs" id="tabs"></div>
+    <div id="groups"></div>
+  </section>
+</main>
+
+<!-- ============ CLASSE ============ -->
+<main id="viewClass">
+  <div class="classBar">
+    <span class="count" id="count"></span>
+    <button class="btn primary" id="bNew"><span class="big">🎨</span> Nouvel avatar</button>
+    <button class="btn violet" id="bShowAll"><span class="big">📺</span> Présenter</button>
+    <input class="titleIn" id="boardTitle" placeholder="Titre de la planche (facultatif)">
+    <button class="btn" id="bBoard"><span class="big">🖼️</span> Planche de la classe</button>
+    <button class="btn" id="bCards" title="Cartes d'identité à imprimer, une par page A4"><span class="big">🪪</span> Cartes d'identité</button>
+    <button class="btn" id="bExport" title="Enregistrer tous les avatars de ce poste dans un fichier"><span class="big">📤</span> Exporter</button>
+    <button class="btn" id="bImport" title="Ajouter les avatars d'un ou plusieurs fichiers exportés"><span class="big">📥</span> Importer</button>
+    <button class="btn" id="bClear" title="Effacer tous les avatars de ce poste"><span class="big">🧹</span> <span id="bClearTxt">Vider ce poste</span></button>
+    <button class="btn" id="bSounds" title="Associer plusieurs sons d'un coup, d'après les prénoms (ex. Lea.wav)"><span class="big">🎵</span> Associer des sons</button>
+    <input type="file" id="fileIn" accept=".json,application/json" multiple hidden>
+    <input type="file" id="audioBulk" accept="audio/*,.wav,.mp3,.m4a,.ogg,.webm" multiple hidden>
+    <input type="file" id="audioOne" accept="audio/*,.wav,.mp3,.m4a,.ogg,.webm" hidden>
+  </div>
+  <p class="hint" style="margin:0 2px 12px">Plusieurs postes ? Sur chaque poste : 📤 Exporter. Sur l'ordinateur de la classe : 📥 Importer, en sélectionnant tous les fichiers d'un coup. Un avatar déjà présent est mis à jour, pas dupliqué.</p>
+  <div class="grid" id="grid"></div>
+</main>
+
+<!-- ============ PRÉSENTATION ============ -->
+<div id="show">
+  <button class="close" id="sClose">✖</button>
+  <button class="nav prev" id="sPrev">‹</button>
+  <div class="inner">
+    <div class="av" id="sAv"></div>
+    <div class="nm" id="sNm"></div>
+    <div class="sbar"><button class="play" id="sPlay">▶</button>
+      <label class="auto"><input type="checkbox" id="sAuto"> lecture automatique</label></div>
+  </div>
+  <button class="nav next" id="sNext">›</button>
+</div>
+
+<div id="cardsView">
+  <div class="bar">
+    <strong>🪪 Cartes d'identité</strong>
+    <button class="btn" id="cCol">🎨 Couleur</button>
+    <button class="btn" id="cBw">⚫ Noir et blanc</button>
+    <button class="btn violet" id="cPrint"><span class="big">🖨️</span> Imprimer</button>
+    <a class="btn" href="cartes.html?mode=prof" title="Éditeur complet : PDF, photos, images personnelles, bingo">🪪 Outil complet (PDF, bingo)</a>
+    <button class="btn" id="cClose">✖ Fermer</button>
+    <span class="hint" id="cHint"></span>
+  </div>
+  <div id="cardsList"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="commun/images-suite.js"></script>
+<script src="commun/avatar-svg.js"></script>
+<script src="commun/stockage.js"></script>
+<script>
+/* =========================================================
+   Mon avatar kawaï — générateur d'avatars sans photo (CE1)
+   Tout reste dans le navigateur : aucun compte, aucun envoi.
+   ========================================================= */
+
+// ---------- Interface : onglets et choix ----------
+const CROPS={head:'92 52 216 216', headwide:'30 0 340 350', body:'100 232 200 186', hand:'232 216 118 128', pet:'10 300 106 110', full:'0 0 400 420'};
+const sw=(obj)=>Object.entries(obj).map(([v,color])=>({v,color}));
+const TABS=[
+  {icon:'🙂', label:'Visage', groups:[
+    {key:'skin', label:'Ma peau', type:'swatch', options:SKINS.map((color,i)=>({v:i,color}))},
+    {key:'eyes', label:'Mes yeux', type:'swatch', options:sw(EYES)},
+    {key:'face', label:'Mon visage', type:'thumb', crop:'head', options:[
+      {v:'grand',t:'grand sourire'},{v:'petit',t:'petit sourire'},{v:'surpris',t:'surpris'},{v:'cool',t:'trop fort'}]}
+  ]},
+  {icon:'💇', label:'Cheveux', groups:[
+    {key:'hairColor', label:'Couleur', type:'swatch', options:sw(HAIR)},
+    {key:'hairType', label:'Raides, bouclés ou crépus', type:'thumb', crop:'head', options:[{v:'raides',t:'raides'},{v:'boucles',t:'bouclés'},{v:'crepus',t:'crépus'}]},
+    {key:'hairLen', label:'Coiffure', type:'thumb', crop:'headwide', options:[
+      {v:'courts',t:'courts'},{v:'ras',t:'ras'},{v:'afro',t:'afro'},{v:'nattes',t:'nattes collées'},{v:'dreads',t:'dreadlocks'},{v:'carre',t:'carré'},{v:'longs',t:'longs'},{v:'queue',t:'queue de cheval'},{v:'couettes',t:'couettes'},{v:'tresses',t:'tresses'},{v:'chignon',t:'chignon'}]}
+  ]},
+  {icon:'👕', label:'Vêtements', groups:[
+    {key:'top', label:'Je porte', type:'thumb', crop:'body', options:[
+      {v:'tshirt',t:'tee-shirt'},{v:'pull',t:'pull'},{v:'robe',t:'robe'},{v:'sweat',t:'sweat à capuche'}]},
+    {key:'topColor', label:'Couleur', type:'swatch', options:sw(COLORS)}
+  ]},
+  {icon:'👓', label:'Accessoires', groups:[
+    {key:'glasses', label:'Lunettes', type:'thumb', crop:'head', options:[{v:'non',t:'non'},{v:'oui',t:'oui'}]},
+    {key:'earrings', label:"Boucles d'oreilles", type:'thumb', crop:'head', options:[{v:'non',t:'non'},{v:'une',t:'une seule'},{v:'oui',t:'deux'}]},
+    {key:'headband', label:'Serre-tête', type:'thumb', crop:'headwide', options:[{v:'non',t:'non'},{v:'rose',t:'rose'},{v:'rouge',t:'rouge'},{v:'bleu',t:'bleu'},{v:'jaune',t:'jaune'},{v:'blanc',t:'blanc'},{v:'noir',t:'noir'}]}
+  ]},
+  {icon:'✋', label:'Ma main', groups:[
+    {key:'hand', label:'Dans ma main', type:'thumb', crop:'hand', options:[
+      {v:'livre',t:'un livre'},{v:'crayon',t:'un crayon'},{v:'ballon',t:'un ballon'},{v:'chat',t:'un chat'},{v:'baguette',t:'une baguette magique'},{v:'rien',t:'rien'}]}
+  ]},
+  {icon:'🐾', label:'Animal', groups:[
+    {key:'pet', label:'Mon animal', type:'thumb', crop:'pet', options:[
+      {v:'chien',t:'un chien'},{v:'chat',t:'un chat'},{v:'lapin',t:'un lapin'},{v:'poisson',t:'un poisson'},{v:'oiseau',t:'un oiseau'},{v:'aucun',t:'pas d’animal',none:true}]}
+  ]},
+  {icon:'⭐', label:"J'aime", groups:[
+    {key:'hobbies', label:"J'aime", hint:'2 au maximum', type:'multi', max:2, options:[
+      {v:'foot',t:'le football'},{v:'danse',t:'la danse'},{v:'dessin',t:'le dessin'},{v:'lecture',t:'la lecture'},
+      {v:'natation',t:'la natation'},{v:'equitation',t:"l'équitation"},{v:'musique',t:'la musique'},{v:'jeux',t:'les jeux vidéo'}]}
+  ]},
+  {icon:'🪪', label:'Ma carte', groups:[
+    {key:'age', label:'Mon âge', type:'icon', options:[6,7,8,9,10].map(n=>({v:n,t:n+' ans'}))},
+    {key:'brothers', label:'Mes frères', type:'icon', options:[0,1,2,3].map(n=>({v:n,t:String(n)}))},
+    {key:'sisters', label:'Mes sœurs', type:'icon', options:[0,1,2,3].map(n=>({v:n,t:String(n)}))},
+    {key:'favColor', label:'Ma couleur préférée', type:'swatch', options:sw(COLORS)},
+    {key:'subject', label:'Ma matière préférée', type:'icon', options:SUBJECT_OPTS}
+  ]},
+  {icon:'🖼️', label:'Fond', groups:[
+    {key:'bg', label:'Mon fond', type:'thumb', crop:'full', options:[
+      {v:'rose',t:'rose'},{v:'bleu',t:'bleu'},{v:'vert',t:'vert'},{v:'jaune',t:'jaune'},{v:'lilas',t:'lilas'},
+      {v:'arcenciel',t:'arc-en-ciel'},{v:'etoiles',t:'étoiles'},{v:'nuages',t:'nuages'}]}
+  ]}
+];
+
+let cfg = JSON.parse(JSON.stringify(DEFAULT));
+let tab = 0;
+let editingId = null;
+
+const $ = id=>document.getElementById(id);
+function render(){
+  $('preview').innerHTML = avatarSVG(cfg);
+  renderGroups();
+}
+function renderTabs(){
+  $('tabs').innerHTML = TABS.map((t,i)=>`<button class="tab ${i===tab?'active':''}" data-i="${i}"><span class="ico">${t.icon}</span>${t.label}</button>`).join('');
+}
+function renderGroups(){
+  const T=TABS[tab];
+  $('groups').innerHTML = T.groups.map(g=>{
+    let opts='';
+    if(g.type==='swatch'){
+      opts=g.options.map(o=>`<button class="sw ${cfg[g.key]===o.v?'sel':''}" style="background:${o.color}" data-k="${g.key}" data-v="${o.v}" title="${o.v}"></button>`).join('');
+    }else if(g.type==='icon'){
+      opts=g.options.map(o=>`<button class="th ${String(cfg[g.key])===String(o.v)?'sel':''}" data-k="${g.key}" data-v="${o.v}" title="${o.t}">`+
+        `<svg viewBox="-60 -56 120 112">${cardIcon(g.key,o.v,false)}</svg>${o.t}</button>`).join('');
+    }else if(g.type==='multi'){
+      opts=g.options.map(o=>`<button class="th ${cfg.hobbies.includes(o.v)?'sel':''}" data-k="hobbies" data-v="${o.v}" title="${o.t}">`+
+        (extImg('hobbies:'+o.v)?`<svg viewBox="-50 -50 100 100">${XIMG(extImg('hobbies:'+o.v))}</svg>`:`<svg viewBox="-24 -24 48 48">${HOBBY[o.v]}</svg>`)+`${o.t}</button>`).join('');
+    }else{
+      opts=g.options.map(o=>{
+        const c2={...cfg,[g.key]:o.v};
+        const inner = o.none ? `<div class="none">✕</div>` : avatarSVG(c2, CROPS[g.crop]);
+        return `<button class="th ${String(cfg[g.key])===String(o.v)?'sel':''}" data-k="${g.key}" data-v="${o.v}" title="${o.t}">${inner}${o.t}</button>`;
+      }).join('');
+    }
+    return `<div class="group"><h3>${g.label}${g.hint?` <small>(${g.hint})</small>`:''}</h3><div class="opts">${opts}</div></div>`;
+  }).join('');
+}
+$('tabs').addEventListener('click',e=>{
+  const b=e.target.closest('.tab'); if(!b) return;
+  tab=+b.dataset.i; renderTabs(); renderGroups();
+});
+$('groups').addEventListener('click',e=>{
+  const b=e.target.closest('[data-k]'); if(!b) return;
+  const k=b.dataset.k; let v=b.dataset.v;
+  if(k==='skin'||k==='age'||k==='brothers'||k==='sisters') v=+v;
+  if(k==='hobbies'){
+    const i=cfg.hobbies.indexOf(v);
+    if(i>=0) cfg.hobbies.splice(i,1);
+    else { cfg.hobbies.push(v); if(cfg.hobbies.length>2) cfg.hobbies.shift(); }
+  } else cfg[k]=v;
+  render();
+});
+
+// ---------- Hasard / recommencer ----------
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+$('bRandom').onclick=()=>{
+  TABS.forEach(t=>t.groups.forEach(g=>{
+    if(g.type==='multi'){ const a=g.options.map(o=>o.v).sort(()=>Math.random()-.5); cfg.hobbies=a.slice(0,Math.floor(Math.random()*3)); }
+    else cfg[g.key]=pick(g.options).v;
+  }));
+  if(Math.random()<.7) cfg.headband='non';
+  render();
+};
+$('bReset').onclick=()=>{ cfg=JSON.parse(JSON.stringify(DEFAULT)); editingId=null; myAudio=null; voiceState(); $('name').value=''; updateSaveBtn(); render(); };
+
+// ---------- Stockage de la classe (dans ce navigateur) ----------
+const KEY='avatarKawaiClasse';
+let memoryStore=[];
+function loadClass(){
+  try{ const r=localStorage.getItem(KEY); if(r) return JSON.parse(r); }catch(e){}
+  return memoryStore;
+}
+function saveClass(list){
+  memoryStore=list;
+  try{ localStorage.setItem(KEY, JSON.stringify(list)); }catch(e){}
+  updateBadge();
+}
+function updateBadge(){ const n=loadClass().length; $('nbBadge').textContent = n?`(${n})`:''; }
+function updateSaveBtn(){ $('bSaveTxt').textContent = editingId ? 'Enregistrer' : 'Dans ma classe'; }
+
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),2200); }
+
+$('bSave').onclick=()=>{
+  const name=$('name').value.trim();
+  if(!name){ $('name').focus(); toast('Écris ton prénom.'); return; }
+  const list=loadClass();
+  if(editingId){
+    const it=list.find(x=>x.id===editingId);
+    if(it){ it.name=name; it.cfg=JSON.parse(JSON.stringify(cfg)); }
+  }else{
+    const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    list.push({id, name, cfg:JSON.parse(JSON.stringify(cfg))});
+    if(myAudio) audioPut(id,myAudio);
+  }
+  saveClass(list);
+  if(editingId){ toast('Avatar enregistré ✔ (tu peux continuer)'); return; }
+  toast(myAudio?'Avatar et son rangés dans la classe ✔':'Avatar rangé dans la classe ✔');
+  cfg=JSON.parse(JSON.stringify(DEFAULT)); $('name').value=''; myAudio=null; voiceState(); updateSaveBtn(); render();
+};
+
+// ---------- Images PNG ----------
+function svgImage(svg){
+  return new Promise((res,rej)=>{
+    const img=new Image();
+    img.onload=()=>res(img); img.onerror=rej;
+    img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
+  });
+}
+function roundRect(ctx,x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
+function download(canvas, filename){
+  canvas.toBlob(b=>{
+    const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=filename;
+    document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();},500);
+  },'image/png');
+}
+function safeName(s){ return (s||'avatar').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9-]+/g,'_'); }
+async function avatarCanvas(c, name){
+  const W=800, H=840, band=name?110:0;
+  const cv=document.createElement('canvas'); cv.width=W; cv.height=H+band;
+  const ctx=cv.getContext('2d');
+  ctx.fillStyle='#fff'; ctx.fillRect(0,0,cv.width,cv.height);
+  const img=await svgImage(avatarSVG(c,'0 0 400 420',`width="${W}" height="${H}"`));
+  ctx.drawImage(img,0,0,W,H);
+  if(name){
+    ctx.fillStyle='#3B2F3A'; ctx.font='900 70px Nunito, "Trebuchet MS", sans-serif';
+    ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(name, W/2, H+band/2+4);
+  }
+  return cv;
+}
+$('bPng').onclick=async()=>{
+  const name=$('name').value.trim();
+  const cv=await avatarCanvas(cfg,name);
+  download(cv, 'avatar_'+safeName(name)+'.png');
+};
+
+// ---------- Sons des élèves (gardés dans ce navigateur, jamais envoyés) ----------
+const AUDIO_IDS=new Set();
+const memAudio=new Map();
+let dbP=null;
+function db(){
+  if(!dbP) dbP=new Promise((res,rej)=>{
+    try{
+      const r=indexedDB.open('avatarKawai',1);
+      r.onupgradeneeded=()=>r.result.createObjectStore('audio');
+      r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error);
+    }catch(e){ rej(e); }
+  });
+  return dbP;
+}
+async function idb(mode,fn){
+  const d=await db();
+  return new Promise((res,rej)=>{ const t=d.transaction('audio',mode); const st=t.objectStore('audio'); const r=fn(st); t.oncomplete=()=>res(r&&r.result); t.onerror=()=>rej(t.error); });
+}
+async function audioPut(id,blob){ memAudio.set(id,blob); AUDIO_IDS.add(id); try{ await idb('readwrite',st=>st.put(blob,id)); }catch(e){} }
+async function audioGet(id){ if(memAudio.has(id)) return memAudio.get(id); try{ const b=await idb('readonly',st=>st.get(id)); if(b) memAudio.set(id,b); return b; }catch(e){ return null; } }
+async function audioDel(id){ memAudio.delete(id); AUDIO_IDS.delete(id); try{ await idb('readwrite',st=>st.delete(id)); }catch(e){} }
+async function audioLoadKeys(){ try{ const k=await idb('readonly',st=>st.getAllKeys()); (k||[]).forEach(x=>AUDIO_IDS.add(x)); }catch(e){} }
+
+let player=null;
+function stopAudio(){ if(player){ player.pause(); URL.revokeObjectURL(player.src); player=null; } $('sPlay').textContent='▶'; }
+async function playAudio(id){
+  stopAudio();
+  const b=await audioGet(id); if(!b){ toast('Pas de son pour cet élève.'); return; }
+  player=new Audio(URL.createObjectURL(b));
+  player.onended=()=>{ $('sPlay').textContent='▶'; };
+  try{ await player.play(); $('sPlay').textContent='⏸'; }catch(e){ toast('Le son ne peut pas être lu ici.'); }
+}
+const norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+
+// Enregistrement au micro
+let rec=null, recId=null, recChunks=[];
+async function toggleRecord(id){
+  if(rec){ rec.stop(); return; }
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    rec=new MediaRecorder(stream); recId=id; recChunks=[];
+    rec.ondataavailable=e=>{ if(e.data.size) recChunks.push(e.data); };
+    rec.onstop=async()=>{
+      stream.getTracks().forEach(t=>t.stop());
+      await audioPut(recId,new Blob(recChunks,{type:rec.mimeType||'audio/webm'}));
+      rec=null; recId=null; renderClass(); toast('Son enregistré ✔');
+    };
+    rec.start(); renderClass(); toast('Enregistrement… appuie sur ⏹ pour arrêter.');
+  }catch(e){ rec=null; toast("Le micro n'est pas disponible ici."); }
+}
+
+// ---------- Ma voix (écran de création) : fichier son de l'élève ou micro ----------
+// Avatar pas encore rangé : le son attend (myAudio) et part avec ➕. Avatar en modification : le son est associé tout de suite.
+let myAudio=null, vRecorder=null, vPlayer=null;
+function voiceState(){
+  const has=!!myAudio||(!!editingId&&AUDIO_IDS.has(editingId));
+  $('vPlay').hidden=$('vDel').hidden=!has;
+  $('vState').textContent=!has?'':(editingId?'son associé ✔':'son prêt : il sera rangé avec l’avatar (➕)');
+}
+async function attachVoice(blob){
+  myAudio=blob;
+  if(editingId){ await audioPut(editingId,blob); toast('Son associé ✔'); } else toast('Son prêt ✔ — appuie sur ➕ pour ranger l’avatar.');
+  voiceState();
+}
+$('vFile').onclick=()=>$('vIn').click();
+$('vIn').onchange=async e=>{ const f=e.target.files[0]; e.target.value=''; if(!f) return;
+  if(!/^audio\//.test(f.type)&&!/\.(wav|mp3|m4a|ogg|webm|aac)$/i.test(f.name)){ toast('Ce fichier n’est pas un son.'); return; }
+  await attachVoice(f); };
+$('vRec').onclick=async()=>{
+  if(vRecorder){ vRecorder.stop(); return; }
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({audio:true}); const chunks=[];
+    vRecorder=new MediaRecorder(stream);
+    vRecorder.ondataavailable=e=>{ if(e.data.size) chunks.push(e.data); };
+    vRecorder.onstop=async()=>{ stream.getTracks().forEach(t=>t.stop()); const type=vRecorder.mimeType||'audio/webm'; vRecorder=null;
+      $('vRec').classList.remove('rec'); $('vRec').textContent='🎤 M’enregistrer'; await attachVoice(new Blob(chunks,{type})); };
+    vRecorder.start(); $('vRec').classList.add('rec'); $('vRec').textContent='⏹ Arrêter'; toast('Enregistrement… appuie sur ⏹ pour arrêter.');
+  }catch(e){ vRecorder=null; toast("Le micro n'est pas disponible ici."); }
+};
+$('vPlay').onclick=async()=>{
+  if(vPlayer){ vPlayer.pause(); URL.revokeObjectURL(vPlayer.src); vPlayer=null; $('vPlay').textContent='▶️'; return; }
+  const b=myAudio||(editingId?await audioGet(editingId):null); if(!b) return;
+  vPlayer=new Audio(URL.createObjectURL(b)); $('vPlay').textContent='⏸';
+  vPlayer.onended=()=>{ URL.revokeObjectURL(vPlayer.src); vPlayer=null; $('vPlay').textContent='▶️'; };
+  try{ await vPlayer.play(); }catch(e){ vPlayer=null; $('vPlay').textContent='▶️'; toast('Le son ne peut pas être lu ici.'); }
+};
+$('vDel').onclick=async()=>{ myAudio=null; if(editingId) await audioDel(editingId); voiceState(); toast('Son retiré'); };
+
+// ---------- Vue classe ----------
+function showView(v){
+  $('viewCreate').style.display = v==='create'?'grid':'none';
+  $('viewClass').style.display  = v==='class'?'block':'none';
+  $('mCreate').classList.toggle('on',v==='create');
+  $('mClass').classList.toggle('on',v==='class');
+  if(v==='class') renderClass();
+}
+$('mCreate').onclick=()=>showView('create');
+$('mClass').onclick=()=>showView('class');
+$('bNew').onclick=()=>{ editingId=null; myAudio=null; voiceState(); cfg=JSON.parse(JSON.stringify(DEFAULT)); $('name').value=''; updateSaveBtn(); render(); showView('create'); };
+
+function renderClass(){
+  const list=loadClass();
+  $('count').textContent = list.length ? `${list.length} avatar${list.length>1?'s':''}` : '';
+  if(!list.length){
+    $('grid').innerHTML=`<div class="empty">Aucun avatar pour l'instant.<br>Crée un avatar puis appuie sur ➕.</div>`;
+    return;
+  }
+  $('grid').innerHTML=list.map((it,i)=>`<div class="card" data-i="${i}">
+    <div class="av" data-act="show">${avatarSVG(it.cfg)}</div>
+    <div class="nm">${escapeHtml(it.name)}</div>
+    ${AUDIO_IDS.has(it.id)?'<div class="snd" title="Son associé">🔊</div>':''}
+    <div class="tools"><button data-act="edit" title="Modifier">✏️</button><button data-act="png" title="Image">💾</button><button data-act="del" title="Supprimer">🗑️</button></div>
+    <div class="tools">
+      <button data-act="snd" title="Associer un son (.wav, .mp3…)">🎵</button>
+      <button data-act="rec" class="${recId===it.id?'rec':''}" title="Enregistrer au micro">${recId===it.id?'⏹':'🎤'}</button>
+      ${AUDIO_IDS.has(it.id)?'<button data-act="play" class="has" title="Écouter">▶️</button><button data-act="unsnd" title="Retirer le son">🔇</button>':''}
+    </div>
+  </div>`).join('');
+}
+function escapeHtml(s){ return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+$('grid').addEventListener('click',async e=>{
+  const act=e.target.closest('[data-act]'); if(!act) return;
+  const card=e.target.closest('.card'); const i=+card.dataset.i; const list=loadClass(); const it=list[i];
+  const a=act.dataset.act;
+  if(a==='show') openShow(i);
+  if(a==='snd'){ oneTarget=it.id; $('audioOne').click(); }
+  if(a==='rec') toggleRecord(it.id);
+  if(a==='play') playAudio(it.id);
+  if(a==='unsnd'){ await audioDel(it.id); renderClass(); }
+  if(a==='edit'){ editingId=it.id; myAudio=null; voiceState(); cfg=JSON.parse(JSON.stringify({...DEFAULT,...it.cfg})); $('name').value=it.name; updateSaveBtn(); render(); showView('create'); }
+  if(a==='png'){ const cv=await avatarCanvas(it.cfg,it.name); download(cv,'avatar_'+safeName(it.name)+'.png'); }
+  if(a==='del'){
+    if(act.classList.contains('danger')){ list.splice(i,1); saveClass(list); await audioDel(it.id); renderClass(); }
+    else { act.classList.add('danger'); act.textContent='Sûr ?'; setTimeout(()=>{ if(act.isConnected){ act.classList.remove('danger'); act.textContent='🗑️'; } },3000); }
+  }
+});
+
+let oneTarget=null;
+$('audioOne').onchange=async e=>{
+  const f=e.target.files[0]; if(f && oneTarget){ await audioPut(oneTarget,f); renderClass(); toast('Son associé ✔'); }
+  e.target.value=''; oneTarget=null;
+};
+$('bSounds').onclick=()=>$('audioBulk').click();
+$('audioBulk').onchange=async e=>{
+  const files=[...e.target.files]; e.target.value='';
+  const list=loadClass(); let ok=0; const missed=[];
+  for(const f of files){
+    const base=norm(f.name.replace(/\.[^.]+$/,''));
+    let it=list.find(x=>norm(x.name)===base);
+    if(!it){ const c=list.filter(x=>base.startsWith(norm(x.name))).sort((a,b)=>norm(b.name).length-norm(a.name).length); it=c[0]; }
+    if(it){ await audioPut(it.id,f); ok++; } else missed.push(f.name);
+  }
+  renderClass();
+  toast(ok+' son(s) associé(s)'+(missed.length?' — sans prénom correspondant : '+missed.join(', '):''));
+};
+
+// ---------- Planche de la classe ----------
+$('bBoard').onclick=async()=>{
+  const list=loadClass(); if(!list.length){ toast('La classe est vide.'); return; }
+  const cols=Math.min(6,Math.ceil(Math.sqrt(list.length*1.4))), rows=Math.ceil(list.length/cols);
+  const cw=300, ah=315, nh=56, gap=24, pad=40;
+  const title=$('boardTitle').value.trim(), th=title?110:0;
+  const cv=document.createElement('canvas');
+  cv.width=pad*2+cols*cw+(cols-1)*gap; cv.height=pad*2+th+rows*(ah+nh)+(rows-1)*gap;
+  const ctx=cv.getContext('2d');
+  ctx.fillStyle='#FFF8F1'; ctx.fillRect(0,0,cv.width,cv.height);
+  if(title){ ctx.fillStyle='#E8638C'; ctx.font='900 68px Nunito, "Trebuchet MS", sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(title,cv.width/2,pad+th/2-10); }
+  for(let i=0;i<list.length;i++){
+    const r=Math.floor(i/cols), c=i%cols, x=pad+c*(cw+gap), y=pad+th+r*(ah+nh+gap);
+    ctx.save(); roundRect(ctx,x,y,cw,ah+nh,26); ctx.fillStyle='#fff'; ctx.fill(); ctx.clip();
+    const img=await svgImage(avatarSVG(list[i].cfg,'0 0 400 420',`width="${cw}" height="${ah}"`));
+    ctx.drawImage(img,x,y,cw,ah); ctx.restore();
+    ctx.fillStyle='#3B2F3A'; ctx.font='800 36px Nunito, "Trebuchet MS", sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText(list[i].name, x+cw/2, y+ah+nh/2);
+  }
+  download(cv,'planche_classe.png');
+};
+
+// ---------- Sauvegarde / ouverture d'un fichier de classe ----------
+const toDataURL=b=>new Promise(r=>{ const fr=new FileReader(); fr.onload=()=>r(fr.result); fr.readAsDataURL(b); });
+$('bExport').onclick=async()=>{
+  const classe=[];
+  for(const it of loadClass()){
+    const o={...it}; const b=AUDIO_IDS.has(it.id)?await audioGet(it.id):null;
+    if(b) o.audio=await toDataURL(b);
+    classe.push(o);
+  }
+  const blob=new Blob([JSON.stringify({app:'avatar-kawai',version:2,classe},null,1)],{type:'application/json'});
+  const mo=blob.size/1048576;
+  if(mo>15&&!confirm(`Le fichier fera environ ${Math.round(mo)} Mo (à cause des sons). Il peut être lent à créer et à envoyer sur un ordinateur ancien. Continuer ?`)) return;
+  setTimeout(()=>toast(`Fichier exporté : ${mo<1?Math.max(1,Math.round(blob.size/1024))+' Ko':mo.toFixed(1)+' Mo'}`),300);
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); const now=new Date(), p=n=>String(n).padStart(2,'0');
+  a.download=`avatars_${classe.length}_${now.getFullYear()}-${p(now.getMonth()+1)}-${p(now.getDate())}_${p(now.getHours())}h${p(now.getMinutes())}.json`;
+  document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();},500);
+};
+$('bImport').onclick=()=>$('fileIn').click();
+$('fileIn').onchange=async e=>{
+  const files=[...e.target.files]; e.target.value=''; if(!files.length) return;
+  const list=loadClass();
+  let added=0, updated=0; const bad=[];
+  for(const f of files){
+    try{
+      const data=JSON.parse(await f.text());
+      // Fichier de l'avatar (classe) ou fichier des cartes d'identité (réponses rangées à la racine de chaque carte)
+      const arr=data&&data.app==='cartes-identite'?(data.cartes||[]).filter(c=>c&&c.cfg).map(c=>({id:c.id,name:c.name,
+          cfg:{...c.cfg,...Object.fromEntries(['age','brothers','sisters','favColor','pet','subject'].filter(k=>c[k]!=null).map(k=>[k,c[k]])),...(c.hobbies&&c.hobbies.length?{hobbies:c.hobbies.slice(0,2)}:{})}}))
+        :(Array.isArray(data)?data:(data.classe||[]));
+      for(const it of arr){
+        if(!(it && it.cfg && it.name)) continue;
+        const id=it.id||Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+        const item={id, name:String(it.name).slice(0,18), cfg:{...DEFAULT,...it.cfg}};
+        const k=list.findIndex(x=>x.id===id);
+        if(k>=0){ list[k]=item; updated++; } else { list.push(item); added++; }
+        if(it.audio){ try{ await audioPut(id, await (await fetch(it.audio)).blob()); }catch(err){} }
+      }
+    }catch(err){ bad.push(f.name); }
+  }
+  saveClass(list); renderClass();
+  toast(`${added} ajouté(s), ${updated} mis à jour`+(bad.length?` — illisible : ${bad.join(', ')}`:''));
+};
+$('bClear').onclick=async()=>{
+  const b=$('bClear');
+  if(!b.classList.contains('primary')){
+    b.classList.add('primary'); $('bClearTxt').textContent='Sûr ? Exportez d’abord';
+    setTimeout(()=>{ b.classList.remove('primary'); $('bClearTxt').textContent='Vider ce poste'; },4000);
+    return;
+  }
+  for(const it of loadClass()) await audioDel(it.id);
+  saveClass([]); renderClass(); b.classList.remove('primary'); $('bClearTxt').textContent='Vider ce poste'; toast('Poste vidé.');
+};
+
+// ---------- Présentation plein écran ----------
+let showIdx=0;
+function openShow(i){ showIdx=i; drawShow(); $('show').style.display='flex'; }
+function drawShow(){
+  const list=loadClass(); if(!list.length){ closeShow(); return; }
+  showIdx=(showIdx+list.length)%list.length;
+  $('sAv').innerHTML=avatarSVG(list[showIdx].cfg);
+  $('sNm').textContent=list[showIdx].name;
+  stopAudio();
+  const id=list[showIdx].id;
+  $('sPlay').classList.toggle('off',!AUDIO_IDS.has(id));
+  if(AUDIO_IDS.has(id) && $('sAuto').checked) playAudio(id);
+}
+function closeShow(){ stopAudio(); $('show').style.display='none'; }
+$('sPlay').onclick=()=>{ if(player && !player.paused){ player.pause(); $('sPlay').textContent='▶'; } else if(player && player.currentTime>0 && !player.ended){ player.play(); $('sPlay').textContent='⏸'; } else playAudio(loadClass()[showIdx].id); };
+$('bShowAll').onclick=()=>{ if(loadClass().length) openShow(0); else toast('La classe est vide.'); };
+$('sClose').onclick=closeShow;
+$('sPrev').onclick=()=>{ showIdx--; drawShow(); };
+$('sNext').onclick=()=>{ showIdx++; drawShow(); };
+document.addEventListener('keydown',e=>{
+  if($('show').style.display!=='flex') return;
+  if(e.key==='ArrowRight'){ showIdx++; drawShow(); }
+  if(e.key==='ArrowLeft'){ showIdx--; drawShow(); }
+  if(e.key==='Escape') closeShow();
+  if(e.key===' '){ e.preventDefault(); $('sPlay').click(); }
+});
+
+// ---------- Vue cartes d'identité ----------
+let cardsBW=false;
+function renderCards(){
+  const list=loadClass();
+  $('cardsList').classList.toggle('bw',cardsBW);
+  $('cBw').classList.toggle('on',cardsBW); $('cCol').classList.toggle('on',!cardsBW);
+  $('cardsList').innerHTML=list.map(it=>`<div class="cardpage">${cardSVG(it,cardsBW)}</div>`).join('');
+  const miss=list.filter(it=>['age','favColor','subject'].some(k=>it.cfg[k]==null)||(it.cfg.brothers==null&&it.cfg.sisters==null)).map(it=>it.name);
+  $('cHint').textContent = (cardsBW?'Noir et blanc : la tache de couleur est à colorier par l\'élève. ':'')+
+    (miss.length?`« ? » = réponse non saisie (onglet 🪪 Ma carte) : ${miss.join(', ')}.`:'Une carte par page A4 paysage.');
+}
+$('bCards').onclick=()=>{ if(!loadClass().length){ toast('La classe est vide.'); return; } renderCards(); $('cardsView').style.display='block'; document.body.classList.add('printing'); };
+$('cClose').onclick=()=>{ $('cardsView').style.display='none'; document.body.classList.remove('printing'); };
+$('cBw').onclick=()=>{ cardsBW=true; renderCards(); };
+$('cCol').onclick=()=>{ cardsBW=false; renderCards(); };
+$('cPrint').onclick=()=>{ try{ window.print(); }catch(e){ toast("L'impression n'est pas disponible ici."); } };
+
+// ---------- Suite : mode élève / enseignant ----------
+const MODE=new URLSearchParams(location.search).get('mode');
+if(MODE==='eleve'||MODE==='prof'){
+  $('homeLink').hidden=false; $('homeLink').href=MODE==='eleve'?'eleve.html':'prof.html';
+  if(MODE==='eleve'){ document.body.classList.add('eleve'); $('mClass').innerHTML='<span class="big">👥</span> La classe <span id="nbBadge"></span>'; }
+  if(new URLSearchParams(location.search).get('vue')==='classe') setTimeout(()=>showView('class'),0);
+}
+
+// ---------- Démarrage ----------
+renderTabs(); render(); updateBadge(); updateSaveBtn();
+KV.get('cartesId_images',{}).then(c=>{ if(c&&Object.keys(c).length){ CUSTOM_IMG=c; renderGroups(); } });
+audioLoadKeys().then(()=>{ voiceState(); if($('viewClass').style.display==='block') renderClass(); });
+</script>
+<script data-goatcounter="https://euryale.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>

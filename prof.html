@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Espace enseignant – Mon avatar kawaï</title>
+<style>
+:root{--bg:#FFF8F1;--ink:#3B2F3A;--soft:#7A6A78;--line:#F0DCE4;--accent:#E8638C;--accent2:#7C6CD8}
+*{box-sizing:border-box} html,body{margin:0;min-height:100%}
+body{font-family:"Nunito","Trebuchet MS","Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{display:flex;align-items:center;gap:12px;padding:14px 20px;background:#fff;border-bottom:3px solid var(--line)}
+header h1{margin:0;font-size:1.6rem;color:var(--accent)}
+.btn{border:none;border-radius:14px;padding:10px 14px;font-size:1rem;font-weight:800;background:#F4EEF6;color:var(--ink);text-decoration:none}
+main{max-width:1150px;margin:0 auto;padding:22px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:20px}
+.tile{background:#fff;border-radius:26px;box-shadow:0 5px 0 var(--line);padding:22px;display:flex;flex-direction:column;align-items:center;gap:8px;text-decoration:none;color:var(--ink);text-align:center;transition:transform .15s}
+.tile:hover{transform:translateY(-3px)}
+.tile .ico{font-size:4.6rem;line-height:1.1}
+.tile .t{font-size:1.3rem;font-weight:900}
+.tile .d{font-size:.92rem;color:var(--soft)}
+.tile .av{width:150px;line-height:0;border-radius:20px;overflow:hidden}
+.tile .av svg{width:100%;height:auto}
+h2{color:var(--soft);font-size:1.1rem;margin:26px 4px 10px}
+ol{line-height:1.7;margin:0;padding-left:1.4em} .card{background:#fff;border-radius:20px;padding:16px 22px;box-shadow:0 4px 0 var(--line)}
+.big .tile .ico{font-size:6.5rem}
+.quick{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.quick p{flex-basis:100%}
+.foot{color:var(--soft);font-size:.85rem;margin-top:22px}
+.langues{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px}
+.langues .lb{border:3px solid var(--line);background:#fff;border-radius:14px;padding:8px 14px;font:inherit;font-weight:800;cursor:pointer}
+.langues .lb.on{border-color:#7C6CD8;background:#F3F0FF}
+</style>
+</head>
+<body>
+<header><a class="btn" href="index.html">🏠</a><h1>👩‍🏫 Espace enseignant</h1></header>
+<main>
+  <div class="card langues">
+    <b>🌍 Langue apprise</b>
+    <span id="langBtns"></span>
+    <span class="foot" id="langInfo" style="margin:0"></span>
+  </div>
+  <div class="tiles">
+    <a class="tile" href="avatar.html?mode=prof"><span class="ico">🎨</span><span class="t">Avatars et classe</span><span class="d">Créer, rassembler les postes (exporter / importer), présenter, sons des élèves, planche de la classe.</span></a>
+    <a class="tile" href="cartes.html?mode=prof"><span class="ico">🪪</span><span class="t">Cartes d'identité et bingo</span><span class="d">Cartes en images, PDF, mes images, dossier images/, bingo et tirage au TNI.</span></a>
+    <a class="tile" href="whats-missing.html?mode=prof"><span class="ico">🙈</span><span class="t">What's missing? – jeux</span><span class="d">Jeux prêts avec les images de la suite, et vos jeux du générateur.</span></a>
+    <a class="tile" href="generateur_whats_missing.html"><span class="ico">🛠️</span><span class="t">Générateur What's missing?</span><span class="d">Créer un jeu avec vos images et vos sons.</span></a>
+    <a class="tile" href="shuffle.html?mode=prof"><span class="ico">👀</span><span class="t">Shuffle</span><span class="d">Jeu de cartes avec les images et les avatars de la classe : PDF à imprimer et partie au TNI.</span></a>
+    <a class="tile" href="ihave.html?mode=prof"><span class="ico">🔗</span><span class="t">I have… Who has…? (dominos)</span><span class="d">Chaîne de cartes en images avec les images de la suite : PDF à imprimer et chaîne à suivre au TNI, avec chrono.</span></a>
+    <a class="tile" href="questions.html?mode=prof"><span class="ico">❓</span><span class="t">Les questions</span><span class="d">Questions et réponses modèles dites par la voix de l’ordinateur.</span></a>
+    <a class="tile" href="eleve.html"><span class="ico">🧒</span><span class="t">Espace élève</span><span class="d">Ce que voient les élèves.</span></a>
+  </div>
+  <h2>Imprimer en un clic</h2>
+  <div class="card quick">
+    <a class="btn" href="ihave.html?mode=prof&amp;pdf=1">🔗 PDF des dominos I have… Who has…?</a>
+    <a class="btn" href="shuffle.html?mode=prof&amp;pdf=1">👀 PDF du Shuffle</a>
+    <a class="btn" href="cartes.html?mode=prof">🪪 Cartes d'identité et bingo</a>
+    <p class="foot" style="margin:10px 0 0">Le PDF se crée avec vos derniers réglages (images, nombre de cartes, noir et blanc…). Pour les changer, ouvrez la tuile du jeu.</p>
+  </div>
+  <h2>L'enchaînement</h2>
+  <div class="card"><ol>
+    <li>Sur chaque poste, les élèves créent leur avatar et remplissent l'onglet 🪪 Ma carte (Espace élève → Mon avatar).</li>
+    <li>Sur chaque poste : Avatars et classe → 👥 Ma classe → 📤 Exporter. Sur l'ordinateur de la classe : 📥 Importer tous les fichiers.</li>
+    <li>Cartes d'identité et bingo → 📥 Importer le même fichier : les cartes sont prêtes. Ajouter si besoin vos images (🖼️ Mes images).</li>
+    <li>Imprimer les cartes et le bingo (📄 PDF), jouer à What's missing? au TNI, et laisser les élèves s'entraîner avec Les questions.</li>
+  </ol></div>
+  <p class="foot">Les cartes et vos images sont gardées par le navigateur de cet ordinateur. Pensez à 📤 Sauvegarder de temps en temps.</p>
+  <p class="foot">Ouverte par un double-clic (sans internet), la suite marche entièrement : les images sont intégrées. Seuls le dossier <code>images/</code> et les jeux du dossier <code>whats-missing/</code> ne sont lus qu’en ligne (GitHub) ; hors ligne, utilisez 🖼️ Mes images et 📥 Importer un jeu. Dans le générateur What’s missing?, choisissez « images intégrées » pour un jeu qui marche partout.</p>
+</main>
+<script src="commun/langues.js"></script>
+<script>
+(function(){
+  const box=document.getElementById('langBtns');
+  const draw=()=>{ box.innerHTML=Object.values(LANGUES).map(L=>`<button class="lb ${L.code===cur?'on':''}" data-l="${L.code}" title="${L.nom}">${L.natif}</button>`).join(' ');
+    document.getElementById('langInfo').textContent=`Les mots, les questions et la voix de toutes les activités sont en ${LANGUES[cur].nom}. Ce choix est gardé sur cet ordinateur.`; };
+  let cur=LANGUE_CODE; draw();
+  box.onclick=e=>{ const b=e.target.closest('[data-l]'); if(!b) return; cur=b.dataset.l; choisirLangue(cur); draw(); };
+})();
+</script>
+
+<script data-goatcounter="https://euryale.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>

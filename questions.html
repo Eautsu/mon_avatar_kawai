@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les questions – Mon avatar kawaï</title>
+<style>
+:root{--bg:#FFF8F1;--ink:#3B2F3A;--soft:#7A6A78;--line:#F0DCE4;--accent:#E8638C;--accent2:#7C6CD8;--ok:#3DAA5C;--blue:#3B7DD8}
+*{box-sizing:border-box} html,body{margin:0;height:100%}
+body{font-family:"Nunito","Trebuchet MS","Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 18px;background:#fff;border-bottom:3px solid var(--line)}
+header h1{margin:0;font-size:1.5rem;color:var(--accent2)}
+.btn{border:none;border-radius:16px;padding:10px 16px;font-size:1.05rem;font-weight:800;background:#F4EEF6;color:var(--ink);text-decoration:none;cursor:pointer;font-family:inherit}
+.btn.big{font-size:2rem;padding:14px 22px;border-radius:22px}
+.btn.go{background:var(--ok);color:#fff} .btn.say{background:var(--blue);color:#fff} .btn.ans{background:var(--accent);color:#fff}
+main{padding:18px;max-width:1200px;margin:0 auto}
+.acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;margin-top:10px}
+.act{background:#fff;border:none;border-radius:26px;box-shadow:0 5px 0 var(--line);padding:22px;cursor:pointer;font-family:inherit;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:10px}
+.act .ico{font-size:5rem;line-height:1}
+.act .t{font-size:1.3rem;font-weight:900}
+.act .d{font-size:.9rem;color:var(--soft);text-align:center}
+.who{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+.kid{background:#fff;border:none;border-radius:18px;box-shadow:0 4px 0 var(--line);padding:6px;cursor:pointer;font-family:inherit;font-weight:900;font-size:1.05rem;color:var(--ink)}
+.kid .av{line-height:0;border-radius:14px;overflow:hidden} .kid svg,.kid img{width:100%;height:auto}
+.stage{display:grid;grid-template-columns:minmax(220px,34%) 1fr;gap:22px;align-items:start}
+.me{background:#fff;border-radius:24px;padding:10px;box-shadow:0 4px 0 var(--line);text-align:center}
+.me .av{line-height:0;border-radius:18px;overflow:hidden} .me svg,.me img{width:100%;height:auto}
+.me .nm{font-size:1.8rem;font-weight:900;margin:8px 0 4px}
+.panel{background:#fff;border-radius:24px;padding:18px;box-shadow:0 4px 0 var(--line);display:flex;flex-direction:column;gap:16px;align-items:center}
+.cat{width:120px;height:120px;border-radius:50%;background:#F1ECF2;display:flex;align-items:center;justify-content:center}
+.cat svg{width:90px;height:90px}
+.answer{width:min(320px,70%);aspect-ratio:1;background:#FBF8FC;border-radius:24px;display:flex;align-items:center;justify-content:center}
+.answer svg{width:92%;height:92%}
+.answer.hide svg{visibility:hidden}
+.answer .namebig{font-size:3rem;font-weight:900}
+.row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-items:center}
+.choices{display:grid;grid-template-columns:repeat(3,minmax(120px,220px));gap:16px;justify-content:center}
+.choice{background:#fff;border:5px solid var(--line);border-radius:24px;aspect-ratio:1;cursor:pointer;padding:6px}
+.choice svg{width:100%;height:100%}
+.choice.good{border-color:var(--ok);background:#E8F7EC}
+.choice.bad{border-color:#E74C3C;animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.dots{display:flex;gap:6px;justify-content:center}
+.dots span{width:18px;height:18px;border-radius:50%;background:var(--line)} .dots span.on{background:var(--ok)} .dots span.cur{background:var(--accent)}
+.end{font-size:4rem;text-align:center}
+.src{font-size:.85rem;color:var(--soft);margin:4px}
+@media (max-width:760px){ .stage{grid-template-columns:1fr} .choices{grid-template-columns:repeat(3,1fr)} }
+</style>
+</head>
+<body>
+<header>
+  <a class="btn" id="homeLink" href="eleve.html">🏠</a>
+  <h1>❓ Les questions</h1>
+  <button class="btn" id="backBtn" hidden>◀ Retour</button>
+</header>
+<main id="main"></main>
+
+<script src="commun/images-suite.js"></script>
+<script src="commun/avatar-svg.js"></script>
+<script src="commun/stockage.js"></script>
+<script src="commun/langues.js"></script>
+<script src="commun/suite.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+if(MODE_SUITE==='prof') $('homeLink').href='prof.html';
+let ELEVES=[], SOURCE='';
+const shuffle=a=>{ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+const pickOne=a=>a[Math.floor(Math.random()*a.length)];
+
+// Portrait : avatar, image ou silhouette
+function portrait(c){
+  if(c.photo) return `<img src="${c.photo}" alt="">`;
+  if(c.cfg) return avatarSVG({...DEFAULT,...c.cfg,hobbies:[],pet:'aucun'});
+  return `<svg viewBox="-50 -55 100 110">${kid(0,0,2.4,false,'#ccc')}</svg>`;
+}
+const box=(inner,vb='-60 -60 120 120')=>`<svg viewBox="${vb}">${inner}</svg>`;
+const catIcon=k=>box(`<g transform="scale(2.6)">${CAT[k==='favColor'?'color':k==='hobbies'?'hobby':k]}</g>`,'-50 -50 100 100');
+// Ce que la carte répond, en image
+function answerPic(k,c){
+  if(k==='age') return pic('age',c.age);
+  if(k==='siblings') return siblingsPic(c.brothers,c.sisters);
+  if(k==='favColor') return pic('favColor',c.favColor);
+  if(k==='pet') return petIcon(c.pet||'aucun');
+  if(k==='hobbies') return hobbiesPic(c.hobbies);
+  if(k==='subject') return pic('subject',c.subject);
+  return '';
+}
+const known=(k,c)=>k==='name'?!!c.name:k==='siblings'?(c.brothers!=null||c.sisters!=null):k==='hobbies'?(c.hobbies||[]).length>0:k==='pet'?c.pet!=null:c[k]!=null;
+const KEYS=['name','age','siblings','favColor','pet','hobbies','subject'];
+
+// ---------- Écran d'accueil ----------
+function home(){
+  $('backBtn').hidden=true; VOIX.say('');
+  $('main').innerHTML=`<div class="acts">
+    <button class="act" data-a="me"><span class="ico">🗣️</span><span class="t">Je me présente</span><span class="d">J'écoute la question, je réponds, puis j'écoute le modèle.</span></button>
+    <button class="act" data-a="listen"><span class="ico">👂</span><span class="t">J'écoute et je trouve</span><span class="d">Un camarade parle : je touche la bonne image.</span></button>
+    <button class="act" data-a="ask"><span class="ico">🙋</span><span class="t">Je pose la question</span><span class="d">Je regarde l'image et je pose la bonne question.</span></button>
+  </div>${SOURCE==='exemple'?'<p class="src">Classe d’exemple : les cartes de la classe n’ont pas encore été créées sur cet ordinateur.</p>':''}`;
+  $('main').querySelectorAll('.act').forEach(b=>b.onclick=()=>{ const a=b.dataset.a; if(a==='me') chooseMe(); if(a==='listen') listen(); if(a==='ask') ask(); });
+}
+$('backBtn').onclick=home;
+
+// ---------- 1. Je me présente ----------
+function chooseMe(){
+  $('backBtn').hidden=false;
+  $('main').innerHTML=`<div class="who">${ELEVES.map((c,i)=>`<button class="kid" data-i="${i}"><div class="av">${portrait(c)}</div>${escapeHtml(c.name)}</button>`).join('')}</div>`;
+  $('main').querySelectorAll('.kid').forEach(b=>b.onclick=()=>presentMe(ELEVES[+b.dataset.i]));
+}
+function presentMe(c){
+  const keys=KEYS.filter(k=>known(k,c)); let i=0;
+  const show=()=>{
+    const k=keys[i];
+    $('main').innerHTML=`<div class="stage"><div class="me"><div class="av">${portrait(c)}</div><div class="nm">${escapeHtml(c.name)}</div></div>
+      <div class="panel"><div class="dots">${keys.map((_,j)=>`<span class="${j<i?'on':j===i?'cur':''}"></span>`).join('')}</div>
+        <div class="cat">${catIcon(k)}</div>
+        <div class="answer hide" id="ans">${k==='name'?`<span class="namebig">${escapeHtml(c.name)}</span>`:box(answerPic(k,c))}</div>
+        <div class="row"><button class="btn big say" id="q" title="Réécouter la question">🔊</button>
+          <button class="btn big ans" id="a" title="Écouter la réponse">👂</button>
+          <button class="btn big go" id="n" title="Question suivante">▶</button></div></div></div>`;
+    if(k==='name') $('ans').classList.remove('hide');
+    const q=()=>VOIX.say(QUESTION[k]);
+    $('q').onclick=q; $('a').onclick=()=>{ $('ans').classList.remove('hide'); VOIX.say(reponse(k,c)); };
+    $('n').onclick=()=>{ i++; if(i<keys.length) show(); else done(); };
+    setTimeout(q,300);
+  };
+  const done=()=>{ $('main').innerHTML=`<div class="panel"><div class="end">🌟🌟🌟</div><div class="row"><button class="btn big go" id="again">🔁</button><button class="btn big" id="h">🏠</button></div></div>`; VOIX.say('Well done!'); $('again').onclick=()=>presentMe(c); $('h').onclick=home; };
+  show();
+}
+
+// ---------- 2. J'écoute et je trouve ----------
+function distractors(k,c){
+  const pool={
+    age:[6,7,8,9,10].filter(v=>v!==c.age).map(v=>({k,v,pic:pic('age',v)})),
+    favColor:Object.keys(COLORS).filter(v=>v!==c.favColor).map(v=>({k,v,pic:pic('favColor',v)})),
+    pet:PET_KEYS.concat(['aucun']).filter(v=>v!==(c.pet||'aucun')).map(v=>({k,v,pic:petIcon(v)})),
+    subject:SUBJECT_KEYS.filter(v=>v!==c.subject).map(v=>({k,v,pic:pic('subject',v)})),
+    hobbies:HOBBY_KEYS.filter(v=>!(c.hobbies||[]).includes(v)).map(v=>({k,v,pic:pic('hobbies',v)})),
+    siblings:[[0,0],[1,0],[0,1],[1,1],[2,0],[0,2],[2,1],[1,2],[3,0],[0,3]].filter(([b,s])=>!(b===(c.brothers||0)&&s===(c.sisters||0))).map(([b,s])=>({k,v:b+'-'+s,pic:siblingsPic(b,s)}))
+  };
+  return shuffle(pool[k]).slice(0,2);
+}
+function listen(){
+  $('backBtn').hidden=false;
+  const ROUNDS=8; let r=0, score=0;
+  const next=()=>{
+    if(r>=ROUNDS){ $('main').innerHTML=`<div class="panel"><div class="end">${'⭐'.repeat(Math.max(1,Math.round(score/ROUNDS*5)))}</div><div class="row"><button class="btn big go" id="again">🔁</button><button class="btn big" id="h">🏠</button></div></div>`; VOIX.say(score>=ROUNDS-2?'Excellent!':'Well done!'); $('again').onclick=listen; $('h').onclick=home; return; }
+    const c=pickOne(ELEVES);
+    const keys=['age','siblings','favColor','pet','hobbies','subject'].filter(k=>known(k,c));
+    if(!keys.length){ r++; return next(); }
+    const k=pickOne(keys);
+    let good, sentence;
+    if(k==='hobbies'){ const h=pickOne(c.hobbies); good={k,v:h,pic:pic('hobbies',h)}; sentence=LANG.aime(h); }
+    else { good={k,v:'ok',pic:answerPic(k,c)}; sentence=reponse(k,c); }
+    const ch=shuffle([good,...distractors(k,c)]);
+    $('main').innerHTML=`<div class="stage"><div class="me"><div class="av">${portrait(c)}</div><div class="nm">${escapeHtml(c.name)}</div></div>
+      <div class="panel"><div class="dots">${Array.from({length:ROUNDS},(_,j)=>`<span class="${j<r?'on':j===r?'cur':''}"></span>`).join('')}</div>
+        <div class="row"><div class="cat">${catIcon(k)}</div><button class="btn big say" id="rep" title="Réécouter">🔊</button></div>
+        <div class="choices">${ch.map((o,j)=>`<button class="choice" data-j="${j}">${box(o.pic)}</button>`).join('')}</div></div></div>`;
+    const sayIt=()=>VOIX.say(sentence); $('rep').onclick=sayIt; setTimeout(sayIt,300);
+    let first=true;
+    $('main').querySelectorAll('.choice').forEach(b=>b.onclick=()=>{
+      const o=ch[+b.dataset.j];
+      if(o===good){ b.classList.add('good'); if(first) score++; beep(true); r++; setTimeout(next,1100); }
+      else { b.classList.add('bad'); first=false; beep(false); setTimeout(()=>b.classList.remove('bad'),500); }
+    });
+  };
+  next();
+}
+
+// ---------- 3. Je pose la question ----------
+function ask(){
+  $('backBtn').hidden=false;
+  const show=()=>{
+    const c=pickOne(ELEVES);
+    const keys=KEYS.filter(k=>k!=='name'&&known(k,c)); const k=pickOne(keys.length?keys:['name']);
+    $('main').innerHTML=`<div class="stage"><div class="me"><div class="av">${portrait(c)}</div><div class="nm">${escapeHtml(c.name)}</div></div>
+      <div class="panel"><div class="cat">${catIcon(k)}</div>
+        <div class="answer">${k==='name'?`<span class="namebig">${escapeHtml(c.name)}</span>`:box(answerPic(k,c))}</div>
+        <div class="row"><button class="btn big say" id="q" title="Écouter la question">🔊❓</button>
+          <button class="btn big ans" id="a" title="Écouter la réponse">👂</button>
+          <button class="btn big go" id="n" title="Suivant">▶</button></div></div></div>`;
+    $('q').onclick=()=>VOIX.say(QUESTION[k]); $('a').onclick=()=>VOIX.say(reponse(k,c)); $('n').onclick=show;
+  };
+  show();
+}
+
+// Petit son de réussite / d'erreur (sans fichier)
+let AC=null;
+function beep(ok){
+  try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); const o=AC.createOscillator(), g=AC.createGain();
+    o.connect(g); g.connect(AC.destination); o.type='sine';
+    const t=AC.currentTime; o.frequency.setValueAtTime(ok?660:220,t); if(ok) o.frequency.setValueAtTime(880,t+.12);
+    g.gain.setValueAtTime(.18,t); g.gain.exponentialRampToValueAtTime(.001,t+.35); o.start(t); o.stop(t+.36); }catch(e){}
+}
+
+(async()=>{ const r=await chargerSuite(); ELEVES=r.eleves.filter(c=>c.name); SOURCE=r.source; await loadImagesFolder(ALL_ANSWER_KEYS); home(); })();
+</script>
+<script data-goatcounter="https://euryale.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>

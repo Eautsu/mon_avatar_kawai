@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>I have… Who has…? – Mon avatar kawaï</title>
+<meta name="author" content="Eautsu">
+<style>
+:root{--bg:#FFF8F1;--ink:#3B2F3A;--soft:#7A6A78;--line:#F0DCE4;--accent:#E8638C;--accent2:#7C6CD8;--ok:#2FAE66}
+*{box-sizing:border-box} html,body{margin:0}
+body{font-family:"Nunito","Trebuchet MS","Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 18px;background:#fff;border-bottom:3px solid var(--line)}
+header h1{margin:0;font-size:1.5rem;color:var(--accent)}
+.sp{flex:1}
+.btn{border:none;border-radius:14px;padding:10px 14px;font-size:1rem;font-weight:800;background:#F4EEF6;color:var(--ink);text-decoration:none;cursor:pointer;font-family:inherit}
+.btn.main{background:var(--accent);color:#fff} .btn.violet{background:var(--accent2);color:#fff} .btn.green{background:var(--ok);color:#fff}
+.btn:disabled{opacity:.5;cursor:default}
+main{padding:18px;max-width:1300px;margin:0 auto}
+.panel{background:#fff;border-radius:22px;box-shadow:0 4px 0 var(--line);padding:16px 20px;margin-bottom:18px}
+.panel h2{margin:0 0 10px;font-size:1.1rem;color:var(--soft)}
+.cats{display:flex;flex-wrap:wrap;gap:10px}
+.cat{display:flex;align-items:center;gap:8px;border:3px solid var(--line);border-radius:16px;padding:6px 12px 6px 6px;cursor:pointer;user-select:none;background:#fff}
+.cat img{width:44px;height:44px;border-radius:10px;background:#F7F3F8}
+.cat.on{border-color:var(--accent2);background:#F3F0FF}
+.cat input{display:none}
+.cat b{font-size:.98rem} .cat small{color:var(--soft);display:block;font-size:.8rem}
+.row{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center;margin-top:6px}
+.row label{font-weight:700}
+select,input[type=number]{font:inherit;font-size:1rem;padding:6px 8px;border-radius:10px;border:2px solid var(--line)}
+input[type=number]{width:80px}
+.info{color:var(--soft);font-size:.92rem;margin-top:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.grid svg{width:100%;height:auto;display:block}
+/* Vérifier la chaîne au TNI */
+#play{position:fixed;inset:0;z-index:40;background:var(--bg);display:none;flex-direction:column}
+#play.on{display:flex}
+#play .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 18px;background:#fff;border-bottom:3px solid var(--line)}
+#play .bar h1{margin:0;font-size:1.5rem;color:var(--accent)}
+#chrono{font-size:1.7rem;font-weight:900;color:var(--accent2);font-variant-numeric:tabular-nums;min-width:90px;text-align:center}
+#prog{font-weight:900;color:var(--soft);font-size:1.2rem}
+#stage{flex:1;display:flex;align-items:center;justify-content:center;padding:2vh 3vw;min-height:0}
+#stage svg{width:min(92vw,140vh);height:auto;max-height:80vh}
+#stage .done{font-size:6rem;text-align:center}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);background:#3B2F3A;color:#fff;padding:12px 18px;border-radius:14px;font-weight:700;transition:transform .3s;z-index:60}
+#toast.show{transform:translateX(-50%) translateY(0)}
+body.eleve .prof{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <a class="btn" id="homeLink" href="prof.html">🏠</a>
+  <h1>🔗 <span class="ltitre">I have… Who has…?</span> <small style="font-size:.9rem;color:var(--soft)">(dominos)</small></h1>
+  <span class="sp"></span>
+  <button class="btn violet" id="bPlay">🎮 Suivre la chaîne au TNI</button>
+  <button class="btn prof" id="bShuffle" title="Autres images et autre ordre">🔀 Mélanger</button>
+  <button class="btn main prof" id="bPdf">📄 PDF</button>
+</header>
+<main class="prof">
+  <div class="panel">
+    <h2>1. Les images du jeu</h2>
+    <div class="cats" id="cats"></div>
+    <p class="info">Les mêmes images que les cartes d'identité (et vos images personnelles ou le dossier <code>images/</code>). Avec les avatars : « I have Léa. Who has Tom? »</p>
+  </div>
+  <div class="panel">
+    <h2>2. Les cartes</h2>
+    <div class="row">
+      <label>Nombre de cartes <input type="number" id="nCards" min="4" value="22"></label>
+      <label>Ordre <select id="order"><option value="melange">Mélangé</option><option value="familles">Par famille (plus facile pour commencer)</option></select></label>
+      <label>Par page <select id="perPage"><option value="8">8 cartes (9,6 × 6 cm)</option><option value="2">2 grandes cartes (18 × 11 cm)</option></select></label>
+    </div>
+    <div class="row">
+      <label><input type="checkbox" id="words"> Écrire « <span class="lg"></span> » et « <span class="ld"></span> »</label>
+      <label><input type="checkbox" id="bw"> Noir et blanc</label>
+      <label><input type="checkbox" id="chain" checked> Ajouter la page de la chaîne pour l'enseignant</label>
+    </div>
+    <p class="info" id="info"></p>
+  </div>
+  <div class="grid" id="grid"></div>
+</main>
+
+<div id="play">
+  <div class="bar">
+    <button class="btn" id="bClose">✖</button>
+    <h1>🔗 <span class="ltitre">I have… Who has…?</span></h1>
+    <span class="sp"></span>
+    <span id="prog"></span>
+    <span id="chrono">0:00</span>
+    <button class="btn" id="bChrono">⏱️ Chrono</button>
+    <button class="btn" id="bSay">🔊 Répéter</button>
+    <button class="btn" id="bRestart">⏮ Recommencer</button>
+    <button class="btn main" id="bNext">▶ Carte suivante</button>
+  </div>
+  <div id="stage"></div>
+</div>
+<div id="toast"></div>
+
+<script src="commun/images-suite.js"></script>
+<script src="commun/avatar-svg.js"></script>
+<script src="commun/stockage.js"></script>
+<script src="commun/langues.js"></script>
+<script src="commun/suite.js"></script>
+<script src="commun/meteo.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),2600); }
+if(MODE_SUITE==='eleve'){ document.body.classList.add('eleve'); $('homeLink').href='eleve.html'; }
+
+// ---------- Les familles d'images (np = ce que l'on dit : « I have np. ») ----------
+const AV_CROP='78 34 244 244';
+let ELEVES=[], FAM=[], JEUX_WM=[];
+function families(){
+  // np : ce que l'on dit après « I have / Ich habe… » ; dk : mot anglais, pour ne pas mettre deux fois la même image
+  const it=(cat,k,draw)=>({id:cat+':'+k, draw, np:LANG.V[cat+':'+k].o, dk:cleMot(LANGUES.en.V[cat+':'+k].o)});
+  return [
+    {id:'age', nom:'Âge', items:CLES.age.map(a=>it('age',a,()=>pic('age',a)))},
+    {id:'freres', nom:'Frères', items:[1,2,3].map(k=>it('brothers',k,()=>pic('brothers',k)))},
+    {id:'soeurs', nom:'Sœurs', items:[1,2,3].map(k=>it('sisters',k,()=>pic('sisters',k)))},
+    {id:'couleurs', nom:'Couleurs', couleur:true, items:Object.keys(COLORS).map(c=>it('favColor',c,bw=>pic('favColor',c,bw)))},
+    {id:'animaux', nom:'Animaux', items:PET_KEYS.map(p=>it('pet',p,()=>pic('pet',p)))},
+    {id:'loisirs', nom:'Loisirs', items:HOBBY_KEYS.map(h=>it('hobbies',h,()=>pic('hobbies',h)))},
+    {id:'matieres', nom:'Matières', items:SUBJECT_KEYS.map(s=>it('subject',s,()=>pic('subject',s)))},
+    {id:'meteo', nom:'Météo', items:WEATHER_KEYS.map(w=>it('weather',w,()=>WEATHER[w]))},
+    {id:'avatars', nom:'Avatars de la classe', avatar:true, items:ELEVES.filter(e=>e.photo||e.cfg).map(e=>({id:'eleve:'+e.id, avatar:e, np:LANG.chaine.eleve(e.name||'')}))}
+  ].concat(JEUX_WM.map(j=>({...j,items:j.items.map(x=>({...x,draw:()=>XIMG(x.src),np:x.np}))})));
+}
+
+// ---------- Réglages (gardés sur cet ordinateur) ----------
+let R={cats:['age','couleurs','animaux','loisirs','matieres'],nCards:22,order:'melange',perPage:8,words:false,bw:false,chain:true,seed:1};
+const saveR=()=>KV.set('ihave_reglages',R);
+function rng(seed){ let s=seed>>>0||1; return ()=>{ s^=s<<13; s>>>=0; s^=s>>>17; s^=s<<5; s>>>=0; return s/4294967296; }; }
+function shuffled(a,r){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(r()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+// ---------- La chaîne : carte i = « I have » CHAIN[i] + « Who has? » CHAIN[i+1] ; la dernière revient à la première ----------
+let CHAIN=[];
+function pool(){ const out=[], vu=new Set(); for(const f of FAM){ if(!R.cats.includes(f.id)) continue; if(f.couleur&&R.bw) continue;
+  for(const x of f.items){ const k=x.avatar?x.id:(x.dk||cleMot(x.np)); if(vu.has(k)) continue; vu.add(k); out.push({...x,fam:f.id}); } } return out; }
+function build(){
+  const P=pool(), ni=$('nCards');
+  ni.max=Math.max(4,P.length);
+  if(P.length<4){ CHAIN=[]; $('grid').innerHTML=''; $('info').textContent=`Seulement ${P.length} image(s) choisie(s) : il en faut au moins 4.`; return; }
+  const N=Math.min(Math.max(4,R.nCards||22),P.length); ni.value=N;
+  const r=rng(R.seed);
+  let pick=shuffled(P,r).slice(0,N);
+  if(R.order==='familles'){ const ordre=P.map(x=>x.id); pick.sort((a,b)=>ordre.indexOf(a.id)-ordre.indexOf(b.id)); }
+  CHAIN=pick;
+  $('info').textContent=`${N} cartes (une par élève ; s'il y a plus de cartes que d'élèves, certains en ont deux). La carte ⭐ commence, la dernière revient à la première.`+
+    (R.nCards>P.length?` Il n'y a que ${P.length} images choisies : cochez d'autres familles pour plus de cartes.`:'');
+  renderGrid();
+}
+
+// ---------- Dessin ----------
+function imageSVG(sym,cx,cy,size,bw){
+  let inner;
+  if(sym.avatar){
+    const e=sym.avatar, cid='c'+(UID++);
+    const body=e.photo?`<image href="${e.photo}" x="-50" y="-50" width="100" height="100" preserveAspectRatio="xMidYMid slice"/>`
+      :avatarSVG({...DEFAULT,...e.cfg,hobbies:[],pet:'aucun'},AV_CROP,'x="-50" y="-50" width="100" height="100"');
+    inner=`<defs><clipPath id="${cid}"><circle r="48"/></clipPath></defs><g clip-path="url(#${cid})">${body}</g><circle r="48" fill="none" stroke="#3B2A2A" stroke-width="3"/>`;
+  } else inner=sym.draw(bw);
+  return `<g transform="translate(${cx},${cy}) scale(${(size/110).toFixed(3)})"><rect x="-52" y="-52" width="104" height="104" rx="14" fill="#fff"/>${inner}</g>`;
+}
+// Pictogrammes (aucun mot anglais écrit, sauf si l'enseignant le choisit)
+const PICTO_HAVE=`<g><circle cx="0" cy="-14" r="11" fill="#FFD9B8" stroke="#3B2A2A" stroke-width="3"/>
+  <path d="M-15,22 Q-15,0 0,0 Q15,0 15,22 Z" fill="#2FAE66" stroke="#3B2A2A" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M12,6 L26,-12" stroke="#3B2A2A" stroke-width="4" stroke-linecap="round"/>
+  <rect x="18" y="-34" width="20" height="26" rx="4" fill="#fff" stroke="#3B2A2A" stroke-width="3" transform="rotate(12 28 -21)"/></g>`;
+const PICTO_WHO=`<g><circle r="22" fill="#7C6CD8" stroke="#3B2A2A" stroke-width="3"/><text y="12" text-anchor="middle" font-family='${FONT}' font-weight="900" font-size="34" fill="#fff">?</text></g>`;
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const fs=(s,w)=>Math.min(32,Math.floor(w/(s.length*0.56)));
+function cardSVG(i,{bw=R.bw,size}={}){
+  const a=CHAIN[i], b=CHAIN[(i+1)%CHAIN.length], W=600, H=380, fid='bw'+(UID++);
+  const words=R.words;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" ${size?`width="${size[0]}" height="${size[1]}"`:''}>`+
+    (bw?`<defs>${BW_DEFS(fid)}</defs>`:'')+
+    `<rect x="4" y="4" width="592" height="372" rx="26" fill="#fff" stroke="${bw?'#555':'#E8638C'}" stroke-width="6"/>`+
+    `<g ${bw?`filter="url(#${fid})"`:''}>`+
+    `<rect x="16" y="16" width="276" height="348" rx="18" fill="#E9F7EF"/><rect x="308" y="16" width="276" height="348" rx="18" fill="#F1EEFF"/>`+
+    (words?`<g transform="translate(44,62)">${PICTO_HAVE}</g><text x="90" y="74" font-family='${FONT}' font-weight="900" font-size="${fs(LANG.chaine.gauche,194)}" fill="#1E7A47">${esc(LANG.chaine.gauche)}</text>`
+          :`<g transform="translate(148,64) scale(1.35)">${PICTO_HAVE}</g>`)+
+    (words?`<g transform="translate(340,60)">${PICTO_WHO}</g><text x="372" y="72" font-family='${FONT}' font-weight="900" font-size="${fs(LANG.chaine.droite,204)}" fill="#5A4BB8">${esc(LANG.chaine.droite)}</text>`
+          :`<g transform="translate(446,60) scale(1.35)">${PICTO_WHO}</g>`)+
+    imageSVG(a,154,232,220,bw)+imageSVG(b,446,232,220,bw)+
+    (i===0?`<g transform="translate(44,336)"><path d="M0,-24 L7,-8 L24,-7 L11,4 L15,21 L0,12 L-15,21 L-11,4 L-24,-7 L-7,-8 Z" fill="#F5C842" stroke="#3B2A2A" stroke-width="3" stroke-linejoin="round"/></g>`:'')+
+    `</g></svg>`;
+}
+function chainSVG(){ // page de contrôle pour l'enseignant : la chaîne dans l'ordre
+  const N=CHAIN.length, cols=5, cw=150, ch=150, rows=Math.ceil(N/cols), W=cols*cw+40, H=rows*ch+90;
+  let s=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}"><rect width="${W}" height="${H}" fill="#fff"/>`+
+    `<text x="20" y="44" font-family='${FONT}' font-weight="900" font-size="28" fill="#3B2F3A">La chaîne (ordre des cartes)</text>`;
+  CHAIN.forEach((x,i)=>{ const c=i%cols, r=Math.floor(i/cols), X=20+c*cw, Y=70+r*ch;
+    s+=`<rect x="${X+6}" y="${Y+6}" width="${cw-12}" height="${ch-12}" rx="14" fill="#FBF8FC" stroke="#E5D9E8" stroke-width="2"/>`+
+      `<text x="${X+16}" y="${Y+34}" font-family='${FONT}' font-weight="900" font-size="22" fill="#7A6A78">${i+1}${i===0?' ⭐':''}</text>`+
+      imageSVG(x,X+cw/2+8,Y+ch/2+10,92,false)+
+      `<text x="${X+cw-10}" y="${Y+ch/2+18}" text-anchor="end" font-family='${FONT}' font-weight="900" font-size="22" fill="#C9B8C6">→</text>`; });
+  return s+'</svg>';
+}
+function renderGrid(){ $('grid').innerHTML=CHAIN.map((_,i)=>cardSVG(i)).join(''); }
+
+// ---------- Choix des familles ----------
+function renderCats(){
+  $('cats').innerHTML=FAM.map(f=>{
+    const ex=f.items[0]; let ico='';
+    if(ex) ico=ex.avatar?(ex.avatar.photo||'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(avatarSVG({...DEFAULT,...ex.avatar.cfg,hobbies:[],pet:'aucun'},AV_CROP))):svgData(ex.draw(false));
+    const off=f.couleur&&R.bw;
+    return `<label class="cat ${R.cats.includes(f.id)&&!off?'on':''}"><input type="checkbox" data-f="${f.id}" ${R.cats.includes(f.id)?'checked':''} ${off?'disabled':''}>`+
+      `${ico?`<img src="${ico}" alt="">`:'<span style="width:44px"></span>'}<span><b>${f.nom}</b><small>${off?'pas en noir et blanc':f.items.length+' image'+(f.items.length>1?'s':'')}</small></span></label>`;
+  }).join('');
+  $('cats').querySelectorAll('input').forEach(i=>i.onchange=()=>{
+    const id=i.dataset.f; R.cats=i.checked?[...new Set([...R.cats,id])]:R.cats.filter(x=>x!==id); saveR(); renderCats(); build(); });
+}
+$('nCards').onchange=e=>{ R.nCards=Math.max(4,+e.target.value||4); saveR(); build(); };
+$('order').onchange=e=>{ R.order=e.target.value; saveR(); build(); };
+$('perPage').onchange=e=>{ R.perPage=+e.target.value; saveR(); };
+$('words').onchange=e=>{ R.words=e.target.checked; saveR(); renderGrid(); };
+$('bw').onchange=e=>{ R.bw=e.target.checked; saveR(); renderCats(); build(); };
+$('chain').onchange=e=>{ R.chain=e.target.checked; saveR(); };
+$('bShuffle').onclick=()=>{ R.seed=Math.floor(Math.random()*1e9)+1; saveR(); build(); toast('Nouveau tirage'); };
+
+// ---------- PDF (chaque page est une image) ----------
+function svgToImage(svg){ return new Promise((res,rej)=>{ const img=new Image(); img.onload=()=>res(img); img.onerror=rej; img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg); }); }
+function dataURLtoBytes(d){ const b=atob(d.split(',')[1]); const u=new Uint8Array(b.length); for(let i=0;i<b.length;i++) u[i]=b.charCodeAt(i); return u; }
+function buildPDF(pages,PW,PH){
+  const enc=new TextEncoder(); const chunks=[]; let len=0; const offs=[];
+  const put=x=>{ const u=typeof x==='string'?enc.encode(x):x; chunks.push(u); len+=u.length; };
+  const n=pages.length; const objCount=2+n*3;
+  put('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+  const obj=(i,body)=>{ offs[i]=len; put(`${i} 0 obj\n`); body(); put('\nendobj\n'); };
+  obj(1,()=>put('<< /Type /Catalog /Pages 2 0 R >>'));
+  obj(2,()=>put(`<< /Type /Pages /Kids [${pages.map((_,k)=>`${3+k*3} 0 R`).join(' ')}] /Count ${n} >>`));
+  pages.forEach((p,k)=>{ const pg=3+k*3, ct=pg+1, im=pg+2;
+    obj(pg,()=>put(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /XObject << /Im${k} ${im} 0 R >> >> /Contents ${ct} 0 R >>`));
+    const cs=`q ${PW} 0 0 ${PH} 0 0 cm /Im${k} Do Q`;
+    obj(ct,()=>put(`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`));
+    obj(im,()=>{ put(`<< /Type /XObject /Subtype /Image /Width ${p.w} /Height ${p.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${p.bytes.length} >>\nstream\n`); put(p.bytes); put('\nendstream'); });
+  });
+  const xref=len; let x=`xref\n0 ${objCount+1}\n0000000000 65535 f \n`;
+  for(let i=1;i<=objCount;i++) x+=String(offs[i]).padStart(10,'0')+' 00000 n \n';
+  put(x+`trailer\n<< /Size ${objCount+1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
+  return new Blob(chunks,{type:'application/pdf'});
+}
+$('bPdf').onclick=async()=>{
+  if(!CHAIN.length){ toast('Choisissez plus d’images.'); return; }
+  const btn=$('bPdf'); btn.disabled=true;
+  const PXW=2067, PXH=2923, cm=250/2.54, per=R.perPage;
+  const cw=Math.round((per===8?9.6:18)*cm), chh=Math.round(cw*380/600);
+  const cols=per===8?2:1, rows=per===8?4:2;
+  const gx=(PXW-cols*cw)/(cols+1), gy=(PXH-rows*chh)/(rows+1);
+  const pages=[], newPage=()=>{ const cv=document.createElement('canvas'); cv.width=PXW; cv.height=PXH; const ctx=cv.getContext('2d'); ctx.fillStyle='#fff'; ctx.fillRect(0,0,PXW,PXH); return [cv,ctx]; };
+  try{
+    for(let p=0;p<CHAIN.length;p+=per){
+      btn.textContent=`⏳ ${Math.min(p+per,CHAIN.length)}/${CHAIN.length}`;
+      const [cv,ctx]=newPage();
+      for(let k=0;k<per&&p+k<CHAIN.length;k++){
+        const img=await svgToImage(cardSVG(p+k,{size:[cw,chh]}));
+        ctx.drawImage(img, gx+(k%cols)*(cw+gx), gy+Math.floor(k/cols)*(chh+gy), cw, chh);
+      }
+      pages.push({w:PXW,h:PXH,bytes:dataURLtoBytes(cv.toDataURL('image/jpeg',.92))});
+    }
+    if(R.chain){ const [cv,ctx]=newPage(); const sv=chainSVG(); const vb=sv.match(/viewBox="0 0 (\d+) (\d+)"/);
+      const w=PXW-200, h=w*(+vb[2])/(+vb[1]); const img=await svgToImage(sv.replace('<svg ',`<svg width="${w}" height="${Math.round(h)}" `));
+      ctx.drawImage(img,100,120,w,h); pages.push({w:PXW,h:PXH,bytes:dataURLtoBytes(cv.toDataURL('image/jpeg',.92))}); }
+    const a=document.createElement('a'); a.href=URL.createObjectURL(buildPDF(pages,595,842));
+    a.download=`i_have_who_has_${CHAIN.length}_cartes${R.bw?'_nb':''}.pdf`; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  }catch(err){ toast('Le PDF n’a pas pu être créé.'); console.error(err); }
+  btn.disabled=false; btn.textContent='📄 PDF';
+};
+
+// ---------- Suivre la chaîne au TNI ----------
+let cur=0, t0=0, tick=null, elapsed=0;
+const fmt=ms=>{ const s=Math.floor(ms/1000); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); };
+function phrase(i){ const a=CHAIN[i], b=CHAIN[(i+1)%CHAIN.length]; return LANG.chaine.phrase(a.np,b.np,i===CHAIN.length-1); }
+function show(){
+  $('prog').textContent=`${cur+1} / ${CHAIN.length}`;
+  $('stage').innerHTML=cardSVG(cur,{bw:false});
+  VOIX.say(phrase(cur));
+  $('bNext').textContent=cur===CHAIN.length-1?'🏁 Fin':'▶ Carte suivante';
+}
+function stopChrono(){ if(tick){ clearInterval(tick); tick=null; elapsed=Date.now()-t0; } $('bChrono').textContent='⏱️ Chrono'; }
+function startChrono(){ t0=Date.now()-elapsed; tick=setInterval(()=>$('chrono').textContent=fmt(Date.now()-t0),250); $('bChrono').textContent='⏸️ Pause'; }
+$('bChrono').onclick=()=>tick?stopChrono():startChrono();
+$('bNext').onclick=()=>{
+  if(cur<CHAIN.length-1){ cur++; show(); return; }
+  stopChrono(); $('stage').innerHTML=`<div class="done">🎉<br><span style="font-size:3rem;font-weight:900">${fmt(elapsed)}</span></div>`; VOIX.say(LANG.ph.bravo);
+};
+$('bSay').onclick=()=>{ if(cur<CHAIN.length) VOIX.say(phrase(cur)); };
+$('bRestart').onclick=()=>{ stopChrono(); elapsed=0; $('chrono').textContent='0:00'; cur=0; show(); };
+$('bPlay').onclick=()=>{ if(!CHAIN.length){ toast('Choisissez plus d’images.'); return; } $('play').classList.add('on'); $('bRestart').onclick(); };
+$('bClose').onclick=()=>{ if(MODE_SUITE==='eleve'){ location.href='eleve.html'; return; } stopChrono(); $('play').classList.remove('on'); window.speechSynthesis&&speechSynthesis.cancel(); };
+document.addEventListener('keydown',e=>{ if(!$('play').classList.contains('on')) return;
+  if(e.key===' '||e.key==='ArrowRight'){ e.preventDefault(); $('bNext').onclick(); } if(e.key==='Escape') $('bClose').onclick(); });
+
+// ---------- Démarrage ----------
+document.querySelectorAll('.ltitre').forEach(e=>e.textContent=LANG.chaine.titre);
+document.querySelectorAll('.lg').forEach(e=>e.textContent=LANG.chaine.gauche.replace('…',''));
+document.querySelectorAll('.ld').forEach(e=>e.textContent=LANG.chaine.droite.replace('…',''));
+document.title=LANG.chaine.titre+' – Mon avatar kawaï';
+(async()=>{
+  const s=await chargerSuite(); ELEVES=s.eleves;
+  await loadImagesFolder(ALL_ANSWER_KEYS);
+  JEUX_WM=await chargerJeuxWM();
+  Object.assign(R,await KV.get('ihave_reglages',{}));
+  FAM=families();
+  $('order').value=R.order; $('perPage').value=R.perPage; $('words').checked=R.words; $('bw').checked=R.bw; $('chain').checked=R.chain;
+  renderCats(); build();
+  if(MODE_SUITE==='eleve') $('bPlay').onclick();
+  else if(new URLSearchParams(location.search).get('pdf')==='1'){ toast('Création du PDF…'); $('bPdf').click(); }
+})();
+</script>
+
+<script data-goatcounter="https://euryale.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>

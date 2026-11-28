@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shuffle – Mon avatar kawaï</title>
+<meta name="author" content="Eautsu">
+<style>
+:root{--bg:#FFF8F1;--ink:#3B2F3A;--soft:#7A6A78;--line:#F0DCE4;--accent:#E8638C;--accent2:#7C6CD8;--ok:#2FAE66}
+*{box-sizing:border-box} html,body{margin:0}
+body{font-family:"Nunito","Trebuchet MS","Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 18px;background:#fff;border-bottom:3px solid var(--line)}
+header h1{margin:0;font-size:1.5rem;color:var(--accent)}
+.sp{flex:1}
+.btn{border:none;border-radius:14px;padding:10px 14px;font-size:1rem;font-weight:800;background:#F4EEF6;color:var(--ink);text-decoration:none;cursor:pointer;font-family:inherit}
+.btn.main{background:var(--accent);color:#fff} .btn.violet{background:var(--accent2);color:#fff}
+.btn:disabled{opacity:.5;cursor:default}
+main{padding:18px;max-width:1300px;margin:0 auto}
+.panel{background:#fff;border-radius:22px;box-shadow:0 4px 0 var(--line);padding:16px 20px;margin-bottom:18px}
+.panel h2{margin:0 0 10px;font-size:1.1rem;color:var(--soft)}
+.cats{display:flex;flex-wrap:wrap;gap:10px}
+.cat{display:flex;align-items:center;gap:8px;border:3px solid var(--line);border-radius:16px;padding:6px 12px 6px 6px;cursor:pointer;user-select:none;background:#fff}
+.cat img{width:44px;height:44px;border-radius:10px;background:#F7F3F8}
+.cat.on{border-color:var(--accent2);background:#F3F0FF}
+.cat input{display:none}
+.cat b{font-size:.98rem} .cat small{color:var(--soft);display:block;font-size:.8rem}
+.row{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center;margin-top:6px}
+.row label{font-weight:700}
+select,input[type=number]{font:inherit;font-size:1rem;padding:6px 8px;border-radius:10px;border:2px solid var(--line)}
+input[type=number]{width:80px}
+.info{color:var(--soft);font-size:.92rem;margin-top:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.grid svg{width:100%;height:auto;display:block}
+/* Jeu au TNI */
+#play{position:fixed;inset:0;z-index:40;background:var(--bg);display:none;flex-direction:column}
+#play.on{display:flex}
+#play .bar{display:flex;gap:10px;align-items:center;padding:12px 18px;background:#fff;border-bottom:3px solid var(--line)}
+#play .bar h1{margin:0;font-size:1.5rem;color:var(--accent)}
+#score{font-size:1.5rem;font-weight:900;color:var(--accent2)}
+#duo{flex:1;display:flex;align-items:center;justify-content:center;gap:4vw;padding:2vh 2vw;min-height:0}
+#duo svg{height:min(78vh,46vw);width:auto;max-width:46vw}
+#duo [data-s]{cursor:pointer}
+#duo .hit{animation:pop .5s}
+@keyframes pop{50%{transform:scale(1.04)}}
+.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-12px)}40%,80%{transform:translateX(12px)}}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);background:#3B2F3A;color:#fff;padding:12px 18px;border-radius:14px;font-weight:700;transition:transform .3s;z-index:60}
+#toast.show{transform:translateX(-50%) translateY(0)}
+body.eleve .prof{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <a class="btn" id="homeLink" href="prof.html">🏠</a>
+  <h1>👀 Shuffle</h1>
+  <span class="sp"></span>
+  <button class="btn violet" id="bPlay">🎮 Jouer au TNI</button>
+  <button class="btn prof" id="bShuffle" title="Autre tirage d'images et autre disposition">🔀 Mélanger</button>
+  <button class="btn main prof" id="bPdf">📄 PDF</button>
+</header>
+<main class="prof">
+  <div class="panel">
+    <h2>1. Les images du jeu</h2>
+    <div class="cats" id="cats"></div>
+    <p class="info">Les mêmes images que les cartes d'identité (et vos images personnelles ou le dossier <code>images/</code> si vous en avez ajouté). Les avatars viennent de la classe enregistrée sur cet ordinateur.</p>
+  </div>
+  <div class="panel">
+    <h2>2. Le jeu</h2>
+    <div class="row">
+      <label>Taille du jeu <select id="order"></select></label>
+      <label>Cartes à imprimer <input type="number" id="nCards" min="2" value="57"></label>
+      <label>Par page <select id="perPage"><option value="6">6 cartes (Ø 9 cm)</option><option value="2">2 grandes cartes (Ø 13 cm)</option></select></label>
+      <label><input type="checkbox" id="bw"> Noir et blanc</label>
+      <label><input type="checkbox" id="rot" checked> Images tournées</label>
+      <label><input type="checkbox" id="sizes" checked> Tailles variées</label>
+    </div>
+    <p class="info" id="info"></p>
+  </div>
+  <div class="grid" id="grid"></div>
+</main>
+
+<div id="play">
+  <div class="bar">
+    <button class="btn" id="bClose">✖</button>
+    <h1>👀 Shuffle!</h1>
+    <span class="sp"></span>
+    <span id="score">⭐ 0</span>
+    <button class="btn" id="bShow">👁️ Solution</button>
+    <button class="btn main" id="bNext">▶ Deux autres cartes</button>
+  </div>
+  <div id="duo"></div>
+</div>
+<div id="toast"></div>
+
+<script src="commun/images-suite.js"></script>
+<script src="commun/avatar-svg.js"></script>
+<script src="commun/stockage.js"></script>
+<script src="commun/langues.js"></script>
+<script src="commun/suite.js"></script>
+<script src="commun/meteo.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),2600); }
+if(MODE_SUITE==='eleve'){ document.body.classList.add('eleve'); $('homeLink').href='eleve.html'; }
+
+// ---------- Les familles d'images ----------
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+const AV_CROP='78 34 244 244';
+let ELEVES=[], JEUX_WM=[];
+function families(){
+  // say : mot dit quand on trouve l'image ; dk : mot anglais, pour ne pas mettre deux fois la même image
+  const it=(cat,k,draw)=>({id:cat+':'+k, draw, say:LANG.V[cat+':'+k].sw, dk:cleMot(LANGUES.en.V[cat+':'+k].sw)});
+  return [
+    {id:'age', nom:'Âge', items:CLES.age.map(a=>it('age',a,()=>pic('age',a)))},
+    {id:'freres', nom:'Frères', items:[1,2,3].map(k=>it('brothers',k,()=>pic('brothers',k)))},
+    {id:'soeurs', nom:'Sœurs', items:[1,2,3].map(k=>it('sisters',k,()=>pic('sisters',k)))},
+    {id:'couleurs', nom:'Couleurs', couleur:true, items:Object.keys(COLORS).map(c=>it('favColor',c,bw=>pic('favColor',c,bw)))},
+    {id:'animaux', nom:'Animaux', items:PET_KEYS.map(p=>it('pet',p,()=>pic('pet',p)))},
+    {id:'loisirs', nom:'Loisirs', items:HOBBY_KEYS.map(h=>it('hobbies',h,()=>pic('hobbies',h)))},
+    {id:'matieres', nom:'Matières', items:SUBJECT_KEYS.map(s=>it('subject',s,()=>pic('subject',s)))},
+    {id:'meteo', nom:'Météo', items:WEATHER_KEYS.map(w=>it('weather',w,()=>WEATHER[w]))},
+    {id:'avatars', nom:'Avatars de la classe', avatar:true, items:ELEVES.filter(e=>e.photo||e.cfg).map(e=>({id:'eleve:'+e.id, avatar:e, say:e.name||''}))}
+  ].concat(JEUX_WM.map(j=>({...j,items:j.items.map(x=>({...x,draw:()=>XIMG(x.src),say:x.say}))})));
+}
+let FAM=[];
+
+// ---------- Réglages (gardés sur cet ordinateur) ----------
+let R={cats:['age','freres','soeurs','couleurs','animaux','loisirs','matieres','avatars'],order:0,nCards:0,perPage:6,bw:false,rot:true,sizes:true,seed:1};
+const saveR=()=>KV.set('dobble_reglages',R);
+
+// ---------- Mathématiques du jeu : plan projectif d'ordre n ----------
+// n premier (2,3,5,7) ou n=4 (corps à 4 éléments). n²+n+1 cartes, n+1 images par carte, n²+n+1 images en tout.
+const ORDERS=[2,3,4,5,7];
+function field(n){
+  if(n===4){ const M=[[0,0,0,0],[0,1,2,3],[0,2,3,1],[0,3,1,2]]; return {add:(a,b)=>a^b, mul:(a,b)=>M[a][b]}; }
+  return {add:(a,b)=>(a+b)%n, mul:(a,b)=>(a*b)%n};
+}
+function projectivePlane(n){
+  const F=field(n), lines=[];
+  for(let m=0;m<n;m++) for(let b=0;b<n;b++){ const L=[]; for(let x=0;x<n;x++) L.push(x*n+F.add(F.mul(m,x),b)); L.push(n*n+m); lines.push(L); }
+  for(let c=0;c<n;c++){ const L=[]; for(let y=0;y<n;y++) L.push(c*n+y); L.push(n*n+n); lines.push(L); }
+  const L=[]; for(let m=0;m<n;m++) L.push(n*n+m); L.push(n*n+n); lines.push(L);
+  return lines;
+}
+const need=n=>n*n+n+1;
+
+// Hasard reproductible (le même aperçu et le même PDF)
+function rng(seed){ let s=seed>>>0||1; return ()=>{ s^=s<<13; s>>>=0; s^=s>>>17; s^=s<<5; s>>>=0; return s/4294967296; }; }
+function shuffled(a,r){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(r()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+// ---------- Construction du jeu ----------
+let DECK=null; // {n, symbols:[...], cards:[[idx...]...]}
+function pool(){
+  const out=[];
+  const vu=new Set();
+  for(const f of FAM){ if(!R.cats.includes(f.id)) continue; if(f.couleur&&R.bw) continue;
+    for(const x of f.items){ const k=x.avatar?x.id:(x.dk||cleMot(x.say)); if(vu.has(k)) continue; vu.add(k); out.push(x); } }
+  return out;
+}
+function build(){
+  const P=pool();
+  const possible=ORDERS.filter(n=>need(n)<=P.length);
+  const sel=$('order');
+  sel.innerHTML=ORDERS.map(n=>`<option value="${n}" ${need(n)>P.length?'disabled':''}>${need(n)} cartes · ${n+1} images par carte${need(n)>P.length?' (pas assez d’images)':''}</option>`).join('');
+  if(!possible.length){ DECK=null; $('grid').innerHTML=''; $('info').textContent=`Seulement ${P.length} image(s) choisie(s) : il en faut au moins 7.`; return; }
+  if(!possible.includes(R.order)) R.order=possible[possible.length-1];
+  sel.value=R.order;
+  const n=R.order, N=need(n), r=rng(R.seed);
+  const symbols=shuffled(P,r).slice(0,N);
+  const cards=shuffled(projectivePlane(n),r).map(L=>shuffled(L,r));
+  DECK={n,symbols,cards};
+  const ni=$('nCards'); ni.max=N; if(!R.nCards||R.nCards>N) R.nCards=N; ni.value=R.nCards;
+  $('info').textContent=`${P.length} images choisies, ${N} utilisées. Deux cartes ont toujours une seule image en commun.`+(R.nCards<N?` Vous imprimez ${R.nCards} cartes sur ${N} : la règle reste vraie.`:'');
+  renderGrid();
+}
+
+// ---------- Dessin d'une carte ----------
+// Emplacements (centre x, y, rayon) en fraction du rayon de la carte
+function slots(k){
+  const ring=(cnt,d,s,off=0)=>Array.from({length:cnt},(_,i)=>{ const a=off+i*2*Math.PI/cnt; return [d*Math.cos(a),d*Math.sin(a),s]; });
+  if(k===3) return ring(3,.47,.42);
+  if(k===4) return ring(4,.5,.37);
+  if(k===5) return [[0,0,.3],...ring(4,.6,.3)];
+  if(k===6) return [[0,0,.3],...ring(5,.62,.29)];
+  return [[0,0,.29],...ring(k-1,.65,.26)];
+}
+function symbolSVG(sym,cx,cy,half,angle,bw,ci){
+  const tag=`data-s="${sym.id}" data-c="${ci}"`;
+  let inner;
+  if(sym.avatar){
+    const e=sym.avatar, cid='c'+(UID++);
+    const body=e.photo?`<image href="${e.photo}" x="-50" y="-50" width="100" height="100" preserveAspectRatio="xMidYMid slice"/>`
+      :avatarSVG({...DEFAULT,...e.cfg,hobbies:[],pet:'aucun'},AV_CROP,'x="-50" y="-50" width="100" height="100"');
+    inner=`<defs><clipPath id="${cid}"><circle r="48"/></clipPath></defs><g clip-path="url(#${cid})">${body}</g><circle r="48" fill="none" stroke="#3B2A2A" stroke-width="3"/>`;
+  } else inner=sym.draw(bw);
+  const k=half/52;
+  return `<g ${tag} transform="translate(${cx.toFixed(1)},${cy.toFixed(1)}) rotate(${angle.toFixed(0)}) scale(${k.toFixed(3)})"><circle r="52" fill="#fff" fill-opacity="0"/>${inner}</g>`;
+}
+function cardSVG(ci,{bw=R.bw,size}={}){
+  const C=DECK.cards[ci], r=rng(R.seed*1000+ci+7), S=200, RAD=188;
+  const sl=shuffled(slots(C.length),r), turn=r()*Math.PI*2;
+  let g='';
+  C.forEach((si,i)=>{
+    const [x,y,s]=sl[i], a=Math.atan2(y,x)+turn, d=Math.hypot(x,y);
+    const f=R.sizes?(i%2?0.78+r()*0.12:0.98+r()*0.1):0.95;
+    const ang=R.rot?r()*360:0;
+    g+=symbolSVG(DECK.symbols[si], S+d*RAD*Math.cos(a), S+d*RAD*Math.sin(a), s*RAD*f, ang, bw, ci);
+  });
+  const fid='bw'+(UID++);
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" ${size?`width="${size}" height="${size}"`:''} data-card="${ci}">`+
+    (bw?`<defs>${BW_DEFS(fid)}</defs>`:'')+
+    `<circle cx="200" cy="200" r="196" fill="#fff" stroke="${bw?'#555':'#E8638C'}" stroke-width="6"/>`+
+    `<g ${bw?`filter="url(#${fid})"`:''}>${g}</g></svg>`;
+}
+function renderGrid(){
+  if(!DECK) return;
+  $('grid').innerHTML=Array.from({length:R.nCards},(_,i)=>cardSVG(i)).join('');
+}
+
+// ---------- Choix des familles ----------
+function renderCats(){
+  $('cats').innerHTML=FAM.map(f=>{
+    const ex=f.items[0]; let ico='';
+    if(ex) ico=ex.avatar?(ex.avatar.photo||'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(avatarSVG({...DEFAULT,...ex.avatar.cfg,hobbies:[],pet:'aucun'},AV_CROP))):svgData(ex.draw(false));
+    const off=f.couleur&&R.bw;
+    return `<label class="cat ${R.cats.includes(f.id)&&!off?'on':''}" title="${off?'Pas de couleurs en noir et blanc':''}"><input type="checkbox" data-f="${f.id}" ${R.cats.includes(f.id)?'checked':''} ${off?'disabled':''}>`+
+      `${ico?`<img src="${ico}" alt="">`:'<span style="width:44px"></span>'}<span><b>${f.nom}</b><small>${off?'pas en noir et blanc':f.items.length+' image'+(f.items.length>1?'s':'')}</small></span></label>`;
+  }).join('');
+  $('cats').querySelectorAll('input').forEach(i=>i.onchange=()=>{
+    const id=i.dataset.f; R.cats=i.checked?[...new Set([...R.cats,id])]:R.cats.filter(x=>x!==id);
+    R.nCards=0; saveR(); renderCats(); build(); });
+}
+$('order').onchange=e=>{ R.order=+e.target.value; R.nCards=0; saveR(); build(); };
+$('nCards').onchange=e=>{ R.nCards=Math.max(2,Math.min(need(R.order),+e.target.value||2)); saveR(); build(); };
+$('perPage').onchange=e=>{ R.perPage=+e.target.value; saveR(); };
+$('bw').onchange=e=>{ R.bw=e.target.checked; R.nCards=0; saveR(); renderCats(); build(); };
+$('rot').onchange=e=>{ R.rot=e.target.checked; saveR(); renderGrid(); };
+$('sizes').onchange=e=>{ R.sizes=e.target.checked; saveR(); renderGrid(); };
+$('bShuffle').onclick=()=>{ R.seed=Math.floor(Math.random()*1e9)+1; saveR(); build(); toast('Nouveau tirage'); };
+
+// ---------- PDF (chaque page est une image) ----------
+function svgToImage(svg){ return new Promise((res,rej)=>{ const img=new Image(); img.onload=()=>res(img); img.onerror=rej; img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg); }); }
+function dataURLtoBytes(d){ const b=atob(d.split(',')[1]); const u=new Uint8Array(b.length); for(let i=0;i<b.length;i++) u[i]=b.charCodeAt(i); return u; }
+function buildPDF(pages,PW,PH){
+  const enc=new TextEncoder(); const chunks=[]; let len=0; const offs=[];
+  const put=x=>{ const u=typeof x==='string'?enc.encode(x):x; chunks.push(u); len+=u.length; };
+  const n=pages.length; const objCount=2+n*3;
+  put('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+  const obj=(i,body)=>{ offs[i]=len; put(`${i} 0 obj\n`); body(); put('\nendobj\n'); };
+  obj(1,()=>put('<< /Type /Catalog /Pages 2 0 R >>'));
+  obj(2,()=>put(`<< /Type /Pages /Kids [${pages.map((_,k)=>`${3+k*3} 0 R`).join(' ')}] /Count ${n} >>`));
+  pages.forEach((p,k)=>{ const pg=3+k*3, ct=pg+1, im=pg+2;
+    obj(pg,()=>put(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /XObject << /Im${k} ${im} 0 R >> >> /Contents ${ct} 0 R >>`));
+    const cs=`q ${PW} 0 0 ${PH} 0 0 cm /Im${k} Do Q`;
+    obj(ct,()=>put(`<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`));
+    obj(im,()=>{ put(`<< /Type /XObject /Subtype /Image /Width ${p.w} /Height ${p.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${p.bytes.length} >>\nstream\n`); put(p.bytes); put('\nendstream'); });
+  });
+  const xref=len; let x=`xref\n0 ${objCount+1}\n0000000000 65535 f \n`;
+  for(let i=1;i<=objCount;i++) x+=String(offs[i]).padStart(10,'0')+' 00000 n \n';
+  put(x+`trailer\n<< /Size ${objCount+1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
+  return new Blob(chunks,{type:'application/pdf'});
+}
+$('bPdf').onclick=async()=>{
+  if(!DECK){ toast('Choisissez plus d’images.'); return; }
+  const btn=$('bPdf'); btn.disabled=true;
+  const PXW=2067, PXH=2923, cm=250/2.54; // A4 portrait à 250 ppp
+  const per=R.perPage, D=Math.round((per===6?9:13)*cm);
+  const cols=per===6?2:1, rows=per===6?3:2;
+  const gx=(PXW-cols*D)/(cols+1), gy=(PXH-rows*D)/(rows+1);
+  const pages=[];
+  try{
+    for(let p=0;p<R.nCards;p+=per){
+      btn.textContent=`⏳ ${Math.min(p+per,R.nCards)}/${R.nCards}`;
+      const cv=document.createElement('canvas'); cv.width=PXW; cv.height=PXH;
+      const ctx=cv.getContext('2d'); ctx.fillStyle='#fff'; ctx.fillRect(0,0,PXW,PXH);
+      for(let k=0;k<per&&p+k<R.nCards;k++){
+        const img=await svgToImage(cardSVG(p+k,{size:D}));
+        const c=k%cols, rr=Math.floor(k/cols);
+        ctx.drawImage(img, gx+c*(D+gx), gy+rr*(D+gy), D, D);
+      }
+      pages.push({w:PXW,h:PXH,bytes:dataURLtoBytes(cv.toDataURL('image/jpeg',.92))});
+    }
+    const a=document.createElement('a'); a.href=URL.createObjectURL(buildPDF(pages,595,842));
+    a.download=`shuffle_${R.nCards}_cartes${R.bw?'_nb':''}.pdf`; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  }catch(err){ toast('Le PDF n’a pas pu être créé.'); console.error(err); }
+  btn.disabled=false; btn.textContent='📄 PDF';
+};
+
+// ---------- Jouer au TNI ----------
+let duo=null, found=false, score=0;
+function common(a,b){ const B=new Set(DECK.cards[b]); return DECK.cards[a].find(x=>B.has(x)); }
+function newPair(){
+  const N=R.nCards||need(DECK.n);
+  let a=Math.floor(Math.random()*N), b; do{ b=Math.floor(Math.random()*N); }while(b===a);
+  duo={a,b,s:DECK.symbols[common(a,b)].id}; found=false;
+  $('duo').innerHTML=cardSVG(a,{bw:false})+cardSVG(b,{bw:false});
+  $('duo').querySelectorAll('[data-s]').forEach(g=>g.onclick=()=>tap(g));
+}
+function mark(){
+  $('duo').querySelectorAll(`[data-s="${CSS.escape(duo.s)}"]`).forEach(g=>{
+    g.insertAdjacentHTML('afterbegin','<circle r="56" fill="#E6F8EE" stroke="#2FAE66" stroke-width="7"/>'); g.classList.add('hit'); });
+  const sym=DECK.symbols.find(s=>s.id===duo.s); VOIX.say(sym.say);
+}
+function tap(g){
+  if(found) { const sym=DECK.symbols.find(s=>s.id===g.dataset.s); VOIX.say(sym.say); return; }
+  if(g.dataset.s===duo.s){ found=true; score++; $('score').textContent='⭐ '+score; mark(); }
+  else{ const svg=g.closest('svg'); svg.classList.remove('shake'); void svg.offsetWidth; svg.classList.add('shake'); }
+}
+$('bPlay').onclick=()=>{ if(!DECK){ toast('Choisissez plus d’images.'); return; } $('play').classList.add('on'); newPair(); };
+$('bNext').onclick=newPair;
+$('bShow').onclick=()=>{ if(!found){ found=true; mark(); } };
+$('bClose').onclick=()=>{ if(MODE_SUITE==='eleve'){ location.href='eleve.html'; return; } $('play').classList.remove('on'); speechSynthesis&&speechSynthesis.cancel(); };
+document.addEventListener('keydown',e=>{ if(!$('play').classList.contains('on')) return;
+  if(e.key===' '||e.key==='ArrowRight'){ e.preventDefault(); newPair(); } if(e.key==='Escape') $('bClose').onclick(); });
+
+// ---------- Démarrage ----------
+(async()=>{
+  const s=await chargerSuite(); ELEVES=s.eleves;
+  await loadImagesFolder(ALL_ANSWER_KEYS);
+  JEUX_WM=await chargerJeuxWM();
+  Object.assign(R,await KV.get('dobble_reglages',{}));
+  FAM=families();
+  $('bw').checked=R.bw; $('rot').checked=R.rot; $('sizes').checked=R.sizes; $('perPage').value=R.perPage;
+  renderCats(); build();
+  if(MODE_SUITE==='eleve') $('bPlay').onclick();
+  else if(new URLSearchParams(location.search).get('pdf')==='1'){ toast('Création du PDF…'); $('bPdf').click(); }
+})();
+</script>
+
+<script data-goatcounter="https://euryale.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</body>
+</html>
